@@ -1,0 +1,112 @@
+// Bisco Picture Book: BISCO ENGLISH WORDS\ortak\dil.js kopyası (kopyala.ps1; kayıt anahtarı bisco-kitap). Elle düzeltilmez.
+// Bisco English Words · okuma ve ana dil seçimi (29 Kasım 2026).
+// Kullanıcı: "okuyorsa ana dili seç diye seçenek çıksın, sonra da yazılı etkinliklere anadil çevirisi olanları ekleriz".
+// CLAUDE.md: uygulamada kolu "okuma biliyor musun?" sorusu seçer. Okuyan çocuk (yazılı kol) ardından ana dilini seçer.
+// Seçim ders kaydına yazılır (bisco-words-ilerleme: mod 'yazisiz' | 'yazili', anaDil dil kodu). Veri cihazda kalır.
+// BiscoEnglish ana dil listesi: aşağıdaki 26 dil (kullanıcı, 29 Kasım 2026: "Uygulamaya koyduğum 26 dil bizim anadil listemiz olsun artık").
+// Eski projenin 21 dilinin hepsi (ar bn de es fa fr hi id it ja ko ms pl pt ru th uk ur uz vi zh) + tr, en, nl, az, kk.
+// Çevirisi şimdilik yalnızca Türkçede var (ders verisindeki tr alanı); öteki diller doğrulanmış çeviri gelince CEVIRILI listesine eklenir.
+// Ekranlar veli için: küçük Türkçe etiket + İngilizce. Dil adları kendi dillerinde yazılır. Bayrak kullanılmaz.
+window.BiscoDil = (function () {
+  'use strict';
+  const KAYIT = 'bisco-kitap';
+  const DILLER = [
+    ['tr', 'Türkçe'], ['en', 'English'], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'], ['pt', 'Português'],
+    ['it', 'Italiano'], ['nl', 'Nederlands'], ['pl', 'Polski'], ['ru', 'Русский'], ['uk', 'Українська'], ['az', 'Azərbaycanca'],
+    ['kk', 'Қазақша'], ['uz', 'Oʻzbekcha'], ['ar', 'العربية'], ['fa', 'فارسی'], ['ur', 'اردو'], ['hi', 'हिन्दी'],
+    ['bn', 'বাংলা'], ['id', 'Bahasa Indonesia'], ['ms', 'Bahasa Melayu'], ['vi', 'Tiếng Việt'], ['th', 'ไทย'],
+    ['zh', '中文'], ['ja', '日本語'], ['ko', '한국어']];
+  const SAG_SOL = new Set(['ar', 'fa', 'ur']);
+  // Çevirisi olan diller. Türkçe ders verisindeki 'tr' alanından gelir (500 kelime, Liste 4 kaynağı).
+  // Başka bir dil eklenecekse çevirisi denetlenmiş dosya ceviriler/<kod>.js olarak konur (window.CEVIRI[kod] = {ses anahtarı: çeviri}) ve kodu buraya yazılır.
+  const CEVIRILI = ['tr', 'de', 'fr', 'es', 'pt', 'it', 'nl', 'pl', 'ru', 'uk', 'az', 'kk', 'uz', 'ar', 'fa', 'ur', 'hi', 'bn', 'id', 'ms', 'vi', 'th', 'zh', 'ja', 'ko'];
+  // 29 Kasım 2026: 24 dilin çevirisi Claude taslağı (ceviriler\kaynak\ceviri-yap.ps1); ana dili konuşan biri denetleyince buradan çıkarılır.
+  const TASLAK = new Set(['de', 'fr', 'es', 'pt', 'it', 'nl', 'pl', 'ru', 'uk', 'az', 'kk', 'uz', 'ar', 'fa', 'ur', 'hi', 'bn', 'id', 'ms', 'vi', 'th', 'zh', 'ja', 'ko']);
+  const ceviriVar = kod => CEVIRILI.includes(kod);
+  // kelimenin ana dildeki karşılığı; yoksa null. English seçilmişse çeviri gösterilmez.
+  function ceviri(w, kod) {
+    kod = kod || oku().anaDil; if (!kod || kod === 'en' || !w) return null;
+    if (kod === 'tr') return w.tr || null;
+    const C = window.CEVIRI && window.CEVIRI[kod]; return (C && C[w.s]) || null;
+  }
+  // seçilen dilin çeviri dosyası gerekiyorsa yüklenir (Türkçe veride hazır)
+  function ceviriYukle(kod, kok) {
+    return new Promise(res => {
+      kod = kod || oku().anaDil; if (!kod || kod === 'tr' || kod === 'en' || !ceviriVar(kod) || (window.CEVIRI && window.CEVIRI[kod])) return res();
+      const s = document.createElement('script'); s.src = (kok || '../') + 'ceviriler/' + kod + '.js'; s.onload = s.onerror = () => res(); document.head.appendChild(s);
+    });
+  }
+  function oku() { try { return JSON.parse(localStorage.getItem(KAYIT)) || {}; } catch (e) { return {}; } }
+  function yaz(k) { try { localStorage.setItem(KAYIT, JSON.stringify(k)); } catch (e) {} }
+  const ad = kod => (DILLER.find(d => d[0] === kod) || [kod, kod])[1];
+  // stiller bir kez eklenir
+  function stil() {
+    if (document.getElementById('bisco-dil-stil')) return;
+    const s = document.createElement('style'); s.id = 'bisco-dil-stil';
+    s.textContent = `
+.bd-ortu{position:fixed;inset:0;z-index:40000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,40,70,.55);backdrop-filter:blur(3px);animation:bdGir .25s ease-out}
+@keyframes bdGir{from{opacity:0}to{opacity:1}}
+.bd-kutu{width:min(100%,440px);max-height:calc(100% - 20px);display:flex;flex-direction:column;background:#FFF8EA;border:4px solid #fff;border-radius:28px;box-shadow:0 10px 0 #E2B871,0 18px 40px rgba(0,0,0,.35);padding:18px 16px 16px;font-family:"Arial Rounded MT Bold","Nunito","Segoe UI",system-ui,sans-serif;color:#5B2F1C;animation:bdKutu .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes bdKutu{from{transform:scale(.8)}to{transform:none}}
+.bd-baslik{display:flex;align-items:center;gap:10px;justify-content:center;margin:0 0 4px}
+.bd-baslik svg{width:40px;height:40px;flex:none}
+.bd-baslik b{font-size:21px}
+.bd-alt{text-align:center;font-size:13px;opacity:.7;margin:0 0 14px}
+.bd-iki{display:flex;gap:12px}
+.bd-kart{flex:1;border:3px solid transparent;border-radius:22px;background:#fff;box-shadow:0 6px 0 #E8C98F;padding:16px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.bd-kart:active{transform:translateY(4px);box-shadow:0 2px 0 #E8C98F}
+.bd-kart .bd-simge{height:64px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:44px;font-weight:900;color:#3C8DDE}
+.bd-kart .bd-simge svg{width:48px;height:48px}
+.bd-kart small{font-size:13px;opacity:.75}
+.bd-liste{overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:2px 2px 6px;-webkit-overflow-scrolling:touch}
+.bd-dil{border:3px solid transparent;border-radius:16px;background:#fff;box-shadow:0 4px 0 #E8C98F;padding:12px 8px;font:inherit;font-size:17px;color:inherit;cursor:pointer;min-height:52px}
+.bd-dil.secili{border-color:#3FBF2A;background:#F0FFE9}
+.bd-dil small{display:block;font-size:11px;opacity:.6;margin-top:2px}
+.bd-dil.yok{opacity:.8}
+.bd-dil:active{transform:translateY(3px);box-shadow:0 1px 0 #E8C98F}
+.bd-kapat{margin-top:12px;align-self:center;border:0;background:none;color:#5B2F1C;opacity:.6;font:inherit;font-size:14px;cursor:pointer;padding:6px 12px}`;
+    document.head.appendChild(s);
+  }
+  function kutu() {
+    stil();
+    const o = document.createElement('div'); o.className = 'bd-ortu';
+    const k = document.createElement('div'); k.className = 'bd-kutu'; o.appendChild(k);
+    document.body.appendChild(o); return { o, k };
+  }
+  const KITAP = '<svg viewBox="0 0 48 48"><path d="M6 10c7-3 13-2 18 2v28c-5-4-11-5-18-2z" fill="#FFD23F" stroke="#5B2F1C" stroke-width="2.6" stroke-linejoin="round"/><path d="M42 10c-7-3-13-2-18 2v28c5-4 11-5 18-2z" fill="#7CC6F2" stroke="#5B2F1C" stroke-width="2.6" stroke-linejoin="round"/></svg>';
+  const KURE = '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#7CC6F2" stroke="#5B2F1C" stroke-width="2.6"/><path d="M12 14c5 2 6 6 4 9s1 6 4 7M30 7c-2 4 0 7 4 8s5 6 3 10M22 42c1-4 5-5 8-3" fill="none" stroke="#3FA24A" stroke-width="4" stroke-linecap="round"/></svg>';
+  const RESIM = '<svg viewBox="0 0 48 48"><rect x="5" y="9" width="38" height="30" rx="5" fill="#fff" stroke="#5B2F1C" stroke-width="2.6"/><circle cx="17" cy="19" r="4" fill="#FFD23F"/><path d="M8 36l11-11 8 8 5-5 9 8" fill="#7BC86C" stroke="#5B2F1C" stroke-width="2.2" stroke-linejoin="round"/></svg>';
+  const SES = '<svg viewBox="0 0 48 48"><path d="M8 18h8l10-8v28l-10-8H8z" fill="#FFD23F" stroke="#5B2F1C" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 17q5 7 0 14M37 12q9 12 0 24" fill="none" stroke="#5B2F1C" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  // Okuma sorusu: sonuç 'yazisiz' ya da 'yazili'. Okuyorsa ardından ana dil sorulur. cb(mod, anaDil)
+  function okumaSor(cb, kapatilabilir) {
+    const { o, k } = kutu();
+    k.innerHTML = `<div class="bd-baslik">${KITAP}<b>Can you read?</b></div><p class="bd-alt">Çocuk okuyabiliyor mu? (veli için)</p>
+      <div class="bd-iki"><button class="bd-kart" data-m="yazisiz" aria-label="Pictures and sounds"><span class="bd-simge">${RESIM}${SES}</span><small>Okumuyor</small></button>
+      <button class="bd-kart" data-m="yazili" aria-label="Reading"><span class="bd-simge">Abc</span><small>Okuyor</small></button></div>` +
+      (kapatilabilir ? '<button class="bd-kapat">Kapat / Close</button>' : '');
+    k.querySelectorAll('.bd-kart').forEach(b => b.addEventListener('click', () => {
+      const m = b.dataset.m, kay = oku(); kay.mod = m; yaz(kay); o.remove();
+      if (m === 'yazili') dilSec(d => cb && cb(m, d), false); else cb && cb(m, kay.anaDil || null);
+    }));
+    const kp = k.querySelector('.bd-kapat'); if (kp) kp.addEventListener('click', () => o.remove());
+  }
+  // Ana dil seçimi. cb(dilKodu)
+  function dilSec(cb, kapatilabilir) {
+    const { o, k } = kutu(), simdiki = oku().anaDil;
+    k.innerHTML = `<div class="bd-baslik">${KURE}<b>Your language</b></div><p class="bd-alt">Ana dil (veli için): yazılı modda kelime kartında çeviri bu dilde görünür. ✓ çevirisi hazır olan diller; ötekiler yakında.</p><div class="bd-liste"></div>` +
+      (kapatilabilir ? '<button class="bd-kapat">Kapat / Close</button>' : '');
+    const liste = k.querySelector('.bd-liste');
+    // 29 Kasım 2026: English seçicide yok (kullanıcı: "your lang kısmından english seçeneğini kaldıralım, kullanıcı bunu hedef dil olarak düşünebilir").
+    // DILLER'de kalır (ad() ve eski kayıtlar için); seçicide 25 dil görünür.
+    DILLER.filter(([kod]) => kod !== 'en').forEach(([kod, isim]) => {
+      const b = document.createElement('button'); b.className = 'bd-dil' + (kod === simdiki ? ' secili' : '') + (ceviriVar(kod) || kod === 'en' ? '' : ' yok'); b.lang = kod;
+      b.textContent = isim; const not = document.createElement('small'); not.lang = 'tr'; not.dir = 'ltr';
+      not.textContent = kod === 'en' ? 'çeviri yok / no translation' : TASLAK.has(kod) ? '✓ taslak çeviri (denetlenmedi)' : ceviriVar(kod) ? '✓ çeviri hazır' : 'yakında / soon'; b.appendChild(not);
+      if (SAG_SOL.has(kod)) b.dir = 'rtl';
+      b.addEventListener('click', () => { const kay = oku(); kay.anaDil = kod; yaz(kay); o.remove(); cb && cb(kod); });
+      liste.appendChild(b);
+    });
+    const kp = k.querySelector('.bd-kapat'); if (kp) kp.addEventListener('click', () => o.remove());
+  }
+  return { DILLER, ad, okumaSor, dilSec, ceviri, ceviriYukle, ceviriVar, taslak: kod => TASLAK.has(kod), sagSol: kod => SAG_SOL.has(kod), secildi: () => { const k = oku(); return k.mod === 'yazili' || k.mod === 'yazisiz'; } };
+})();
