@@ -174,8 +174,9 @@
     // oyun sonu: "You did it!", yıldız, köşeye altın sticker; sticker defteri açılır, sticker yerine uçar, defter kapanır
     await w(600); if (parmak) parmak.style.opacity = '0';                    // sticker ve defter anında parmak görünmez; sonraki dokunuşta geri gelir
     await sesBitsin();
-    { const t1 = Date.now(); while (!$('.defter-kat') && Date.now() - t1 < 2500) await new Promise(r => setTimeout(r, 80)); }
-    { const t1 = Date.now(); while ($('.defter-kat') && Date.now() - t1 < 8000) await new Promise(r => setTimeout(r, 80)); }
+    // 11 Aralık 2026: sticker önce soyulup köşeye yapışıyor (yaklaşık 2,4 sn), defter kapağı açılıyor, dolan sayfada kutlama var: bekleme süreleri uzadı
+    { const t1 = Date.now(); while (!$('.defter-kat') && Date.now() - t1 < 5000) await new Promise(r => setTimeout(r, 80)); }
+    { const t1 = Date.now(); while ($('.defter-kat') && Date.now() - t1 < 12000) await new Promise(r => setTimeout(r, 80)); }
     await w(900);
     return true;
   }

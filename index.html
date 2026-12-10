@@ -130,9 +130,39 @@ img{-webkit-user-drag:none;user-select:none}
 @keyframes stkYapis{0%{transform:translate(120%,140%) scale(2.8) rotate(25deg);opacity:0}45%{opacity:1}75%{transform:scale(.92) rotate(-14deg)}100%{transform:rotate(-12deg)}}
 @keyframes stkParla{0%,55%{left:-60%}85%,100%{left:130%}}
 /* sticker defteri (11 Aralık 2026): 100 yer, 10'arlı defter sayfaları; boş yerde temanın soluk simgesi. Kazanılan sticker yerine uçar. */
-.defter-sayfa{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 8px;padding:12px 10px;border-radius:18px;background:#FFFDF7;box-shadow:inset 0 0 0 2px #F0DFC0,0 3px 0 var(--kart-golge);margin-bottom:12px}
-.defter-yer{position:relative;aspect-ratio:1;border-radius:50%;border:2.5px dashed #E2CDA4;display:grid;place-items:center;background:#FFF8EA}
-.defter-yer>img.golge{width:56%;height:56%;object-fit:contain;opacity:.32;filter:grayscale(1)}
+/* 11 Aralık 2026, ödül vitrininde seçilen sayfa "1 · Krem, noktalı": turuncu noktalı krem kâğıt, solda metal spiral, üstte altın yıldızlı şerit;
+   boş yerler kabartma çukur, içinde soluk altın tema simgesi ve kesik halka */
+.defter-sayfa{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 8px;padding:32px 10px 12px 30px;border-radius:18px;
+  background:radial-gradient(circle,rgba(242,155,56,.2) 1.2px,transparent 1.7px) 0 0/14px 14px,linear-gradient(160deg,#FFFDF7,#FFEFCF);
+  box-shadow:inset 0 0 0 2px #F0DFC0,inset 12px 0 12px -8px rgba(0,0,0,.15),0 3px 0 var(--kart-golge);margin-bottom:12px}
+.defter-sayfa>.spiral{position:absolute;left:5px;top:12px;bottom:12px;width:22px;pointer-events:none;
+  background:radial-gradient(circle at 15px 50%,#D9C49A 3px,transparent 3.6px) 0 0/22px 17px,linear-gradient(180deg,transparent 0 5px,#A9B0BC 5px 6px,#F1F3F7 6px 8px,#8C94A2 8px 10px,transparent 10px) 0 0/22px 17px;
+  -webkit-mask:linear-gradient(90deg,#000 0 18px,transparent 18px);mask:linear-gradient(90deg,#000 0 18px,transparent 18px)}
+.defter-sayfa>.serit{position:absolute;left:50%;top:7px;width:118px;height:18px;margin-left:-52px;display:flex;justify-content:center;align-items:center;gap:8px;pointer-events:none;
+  background:linear-gradient(180deg,#FFE58A,#F5C531 55%,#D9971A);clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%)}
+.serit>i,.yildiz-sus{width:11px;height:11px;background:#fff;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.defter-yer{position:relative;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 36%,#FFFFFF,#F4E3BF);
+  box-shadow:inset 0 3px 6px rgba(150,100,30,.3),0 1px 0 #fff;outline:2px dashed rgba(201,140,40,.55);outline-offset:-5px}
+.defter-yer>img.golge{width:52%;height:52%;object-fit:contain;opacity:.42;filter:grayscale(1) sepia(1) saturate(3) hue-rotate(-8deg) brightness(1.05)}
+.defter-yer.dolu{box-shadow:none;outline:0}
+/* sticker defteri kapağı (11 Aralık 2026, vitrin "1 · Mor"): pul defterinin (Words) Bisco ailesi kapağının kardeşi; mor gök, altın tepede öbür aile, gökte altın sticker */
+.dk-kapak{position:fixed;left:50%;top:50%;translate:-50% -50%;width:min(80vw,340px);aspect-ratio:270/200;z-index:40001;perspective:1200px;pointer-events:none}
+.dk-ic{position:absolute;inset:0;border-radius:6px 14px 14px 6px;background:radial-gradient(circle,rgba(242,155,56,.2) 1.2px,transparent 1.7px) 0 0/14px 14px,linear-gradient(160deg,#FFFDF7,#FFEFCF);box-shadow:inset 0 0 0 2px #F0DFC0,0 10px 24px rgba(0,0,0,.3)}
+.dk-kitap{position:absolute;inset:0;transform-origin:0 50%;backface-visibility:hidden;border-radius:6px 16px 16px 6px;box-shadow:0 12px 24px rgba(0,0,0,.35)}
+.dk-yuz{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:linear-gradient(180deg,#4A2C8A,#6A45B8 70%,#8462CF);box-shadow:inset 0 0 0 3px #331D63,inset 6px 0 10px rgba(0,0,0,.25)}
+.dk-sirt{position:absolute;left:-4.4%;top:0;bottom:0;width:5.2%;border-radius:6px 0 0 6px;background:linear-gradient(90deg,#331D63,#5B3AA0 60%,#331D63)}
+.dk-nokta{position:absolute;aspect-ratio:1;border-radius:50%}
+.dk-yildiz{position:absolute;aspect-ratio:1;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:radial-gradient(circle at 30% 30%,#FFF1A8,#F5C531 55%,#B9800F)}
+.dk-tepe{position:absolute;left:-20%;right:-20%;bottom:-31%;height:55%;border-radius:50%;background:radial-gradient(ellipse at 50% 20%,#FFE58A,#F5C531 50%,#C98A0C);box-shadow:0 -2px 0 rgba(255,255,255,.4)}
+.dk-kar{position:absolute;bottom:9%;transform:translateX(-50%);filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.dk-kar.onde{bottom:5%;z-index:2}
+.dk-yuz .altin-sticker{left:72.6%;top:4%;width:21.5%;transform:rotate(-10deg);filter:drop-shadow(0 0 10px rgba(255,220,120,.85))}
+.dk-parilti{position:absolute;top:-20%;bottom:-20%;width:30%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-15deg);animation:dkParla 1.2s ease-in-out .1s}
+@keyframes dkParla{to{left:130%}}
+/* sticker soyulma (11 Aralık 2026, vitrin "A · Soyulur, yapışır"): arkalık kâğıdı, köşeden kalkan sticker */
+.stk-arkalik{position:absolute;z-index:7;border-radius:14px;background:repeating-linear-gradient(135deg,#fff 0 8px,#F5F0E6 8px 9px);box-shadow:0 6px 14px rgba(0,0,0,.25);pointer-events:none}
+.stk-kap{position:absolute;z-index:8;perspective:500px;pointer-events:none}
+.stk-kap .altin-sticker{left:0;top:0;width:100%;transform:none;transform-origin:0 100%}
 .defter-yer .yer-no{position:absolute;right:-3px;bottom:-3px;min-width:18px;height:16px;padding:0 3px;border-radius:8px;background:#fff;font-size:10px;font-weight:900;color:#A88A55;display:grid;place-items:center;box-shadow:0 1px 2px rgba(0,0,0,.15);z-index:7}
 .defter-yer.dolu{border-color:transparent;background:none}
 .altin-sticker.yerde{left:-7%;top:-7%;width:114%;transform:rotate(var(--r,-8deg))}
@@ -531,6 +561,7 @@ function defterIzgara(kap, bosBirak) {
   const kazanilan = oyunlar(), yerler = {};
   for (let i = 0; i < VERI.length; i += 10) {
     const s = el('div', 'defter-sayfa'); kap.appendChild(s);
+    s.append(el('i', 'spiral'), el('i', 'serit', '<i></i><i></i><i></i>'));            // 11 Aralık 2026: krem noktalı sayfa süsleri
     for (const v of VERI.slice(i, i + 10)) {
       const y = el('div', 'defter-yer'); y.style.setProperty('--r', defterEgim(v.no)); y.setAttribute('aria-label', 'Sticker ' + v.no);
       if (kazanilan[v.no] && v.no !== bosBirak) { y.classList.add('dolu'); y.appendChild(altinSticker(v.no, 'yerde')); }
@@ -554,6 +585,64 @@ function defterAc() {
   const yerler = defterIzgara(kutu);
   // sticker'a dokununca o temanın sayfası açılır
   for (const [no, y] of Object.entries(yerler)) y.addEventListener('click', () => { ton([[1, 0, .01]]); sayfaAc(+no); });
+  if (!azHareket()) { const kp = defterKapagi(); document.body.appendChild(kp); defterKapakAcil(kp, 300); }   // kapak açılır, defter görünür
+}
+// ---------- sticker defteri kapağı (11 Aralık 2026) ----------
+// Ödül vitrininde seçilen "1 · Mor". Words'teki pul defterinin (Bisco ailesi kapağı) kardeşi: aynı gece göğü ve altın tepe; mor gök, üstünde öbür aile
+// (Grandpa, Grandma, Cousin, Aunt, Uncle), gökte ay yerine parlayan altın sticker. Defter açılınca önce kapalı kitap görünür, kapağı 3B açılır.
+const azHareket = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function defterKapagi() {
+  const k = el('div', 'dk-kapak'), ic = el('div', 'dk-ic'), kitap = el('div', 'dk-kitap'), yuz = el('div', 'dk-yuz');
+  k.append(ic, kitap); kitap.append(el('i', 'dk-sirt'), yuz);
+  for (let i = 0; i < 16; i++) { const n = el('i', 'dk-nokta'), b = 3 + (i * 7) % 5;
+    Object.assign(n.style, { left: ((i * 61 + 13) % 250 + 8) / 2.7 + '%', top: ((i * 37 + 9) % 90 + 6) / 2 + '%', width: b / 2.7 + '%', background: i % 3 ? '#FFF6D0' : '#FFD54A', opacity: .55 + (i % 4) * .12 }); yuz.appendChild(n); }
+  for (const [x, y, b] of [[9, 10, 6], [55.5, 6, 4.5]]) { const s = el('i', 'dk-yildiz'); Object.assign(s.style, { left: x + '%', top: y + '%', width: b + '%' }); yuz.appendChild(s); }
+  yuz.appendChild(defterSimge());
+  yuz.appendChild(el('i', 'dk-tepe'));
+  for (const [a, h, x] of [['biscograndpa', 59, 14], ['biscograndma', 56, 31], ['biscocousin', 38, 50], ['biscoaunt', 58, 68], ['biscouncle', 57, 86]]) {
+    const r = resim('icerik/gorseller/karakterler/' + a + '.png', 'dk-kar' + (a === 'biscocousin' ? ' onde' : '')); r.alt = ''; r.draggable = false;
+    Object.assign(r.style, { left: x + '%', height: h + '%' }); yuz.appendChild(r);
+  }
+  yuz.appendChild(el('i', 'dk-parilti'));
+  return k;
+}
+async function defterKapakAcil(k, gecikme) {
+  await bekle(gecikme || 0); if (!k.isConnected) return;
+  ton([[400, 0, .25, 'sine', .05], [700, .08, .25, 'sine', .05], [1000, .16, .2, 'sine', .04]]);
+  await k.querySelector('.dk-kitap').animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(-165deg)' }], { duration: 750, easing: 'cubic-bezier(.4,.1,.3,1)', fill: 'forwards' }).finished.catch(() => { });
+  await k.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(1.08)' }], { duration: 260, fill: 'forwards' }).finished.catch(() => { });
+  k.remove();
+}
+// ---------- sticker soyulma (11 Aralık 2026, ödül vitrininde seçilen "A · Soyulur, yapışır") ----------
+// Tema bitince sayfanın ortasında arkalık kâğıdının üstünde büyük sticker belirir; köşesinden soyulur, havaya kalkarken düzelir,
+// sol üst köşedeki yerine uçar ve bastırılır (yaklaşık 2,4 sn). Söz: yerine yapışan sticker öğesi.
+async function stickerSoy(c, no) {
+  const s = altinSticker(no); s.style.transform = 'none'; c.appendChild(s);          // vitrinde seçilen sürüm gibi düz biter (eğik değil)
+  if (azHareket()) { s.classList.add('yapis'); return s; }
+  s.style.visibility = 'hidden';
+  const boy = s.offsetWidth * 1.8, A = boy * 1.36, W = c.clientWidth, H = c.clientHeight;
+  const ark = el('div', 'stk-arkalik'); Object.assign(ark.style, { left: (W - A) / 2 + 'px', top: (H - A) / 2 + 'px', width: A + 'px', height: A + 'px' });
+  const kap = el('div', 'stk-kap'); Object.assign(kap.style, { left: (W - boy) / 2 + 'px', top: (H - boy) / 2 + 'px', width: boy + 'px', height: boy + 'px' });
+  const st = altinSticker(no); kap.appendChild(st); c.append(ark, kap);
+  const bitir = () => { ark.remove(); kap.remove(); s.style.visibility = ''; return s; };
+  const yan = [ark, kap].map(e => e.animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 350, easing: 'cubic-bezier(.2,1.3,.4,1)' }));
+  await Promise.all(yan.map(a => a.finished.catch(() => { }))); await bekle(250); if (!s.isConnected) return bitir();
+  ton([[400, 0, .25, 'sine', .05], [700, .08, .25, 'sine', .05]]);
+  const egik = 'rotateX(25deg) rotateY(-35deg) translateZ(10px)';
+  const soy = st.animate([{ transform: 'none' }, { transform: egik, filter: 'drop-shadow(-6px 10px 6px rgba(0,0,0,.35))' }], { duration: 450, fill: 'forwards', easing: 'ease-out' });
+  await soy.finished.catch(() => { }); soy.cancel(); st.style.transform = egik;
+  ark.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(40px) scale(.8)' }], { duration: 500, fill: 'forwards' });
+  const duzel = st.animate([{ transform: egik }, { transform: 'none' }], { duration: 450, fill: 'forwards', easing: 'ease-out' });
+  const kalk = 'translateY(-30px) scale(1.15) rotate(-6deg)';
+  await kap.animate([{ transform: 'none' }, { transform: kalk }], { duration: 450, fill: 'forwards', easing: 'ease-out' }).finished.catch(() => { });
+  await duzel.finished.catch(() => { }); duzel.cancel(); st.style.transform = 'none';
+  // sol üst köşedeki yerine uçar: hedefin merkezi (dönüşsüz yerleşim) ile kabın yerleşim merkezi arasındaki fark
+  const dx = s.offsetLeft + s.offsetWidth / 2 - (W / 2), dy = s.offsetTop + s.offsetHeight / 2 - (H / 2), k = s.offsetWidth / boy;
+  await kap.animate([{ transform: kalk }, { transform: `translate(${dx}px,${dy}px) scale(${k * 1.1}) rotate(0deg)` }], { duration: 550, fill: 'forwards', easing: 'cubic-bezier(.45,.05,.35,1)' }).finished.catch(() => { });
+  ton([[140, 0, .12, 'sine', .3], [90, .02, .16, 'sine', .25]]);
+  await kap.animate([{ transform: `translate(${dx}px,${dy}px) scale(${k * 1.1}) rotate(0deg)` }, { transform: `translate(${dx}px,${dy}px) scale(${k * 1.08},${k * .9}) rotate(0deg)` }, { transform: `translate(${dx}px,${dy}px) scale(${k}) rotate(0deg)` }],
+    { duration: 260, fill: 'forwards' }).finished.catch(() => { });
+  return bitir();
 }
 // kazanılan sticker'ın uçuşu: kaynak = sayfanın köşesindeki sticker. Bitince söz verir (gösteri modu bekler).
 let defterUcuyor = null;
@@ -568,6 +657,12 @@ function defteraUc(no, kaynak) {
     kat.addEventListener('click', kapat);
     document.body.appendChild(kat);
     yer.scrollIntoView({ block: 'center' });
+    // 11 Aralık 2026: önce kapalı defter (mor kapak) görünür, kapağı açılır, defter sayfası belirir
+    if (!azHareket()) {
+      kutu.style.opacity = '0'; const kp = defterKapagi(); document.body.appendChild(kp);
+      await defterKapakAcil(kp, 350); if (kapandi) { kp.remove(); kapat(); return; }
+      await kutu.animate([{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 250 }).finished.catch(() => { }); kutu.style.opacity = '';
+    }
     await bekle(500); if (kapandi || !kaynak.isConnected) { kapat(); return; }
     const r1 = kaynak.getBoundingClientRect(), r2 = yer.getBoundingClientRect();
     const ucan = altinSticker(no); ucan.classList.add('ucan-sticker');
@@ -583,6 +678,14 @@ function defteraUc(no, kaynak) {
     yer.querySelector('img.golge')?.remove(); yer.classList.add('dolu', 'yeni'); yer.prepend(altinSticker(no, 'yerde'));
     sayi.firstChild.textContent = stickerSayisi();
     tonEs(); { const [x, y] = merkez(yer); kivilcim(x, y, 22); document.querySelectorAll('.kivilcim').forEach(k => { k.style.zIndex = 40003; }); }
+    // 11 Aralık 2026 (vitrin, sticker defteri "B · Sayfa dolunca kutlama"): sayfanın 10 yeri dolduysa hepsi sırayla zıplar ve parlar
+    const sayfa = yer.closest('.defter-sayfa'), yerlerS = sayfa ? [...sayfa.querySelectorAll('.defter-yer')] : [];
+    if (yerlerS.length && yerlerS.every(y => y.classList.contains('dolu'))) {
+      await bekle(450); tonBitis();
+      yerlerS.forEach((y, i) => setTimeout(() => { y.classList.remove('yeni'); void y.offsetWidth; y.classList.add('yeni'); }, i * 110));
+      await bekle(700); { const [x, y] = merkez(sayfa); kivilcim(x, y, 36); document.querySelectorAll('.kivilcim').forEach(k => { k.style.zIndex = 40003; }); }
+      await bekle(900);
+    }
     await bekle(1700); kapat(); await bekle(400);
   })().finally(() => { defterUcuyor = null; });
 }
@@ -720,8 +823,8 @@ function sayfaAc(no, yon) {
     const k = kayitOku(); k.oyun = k.oyun || {}; const ilk = !k.oyun[no]; k.oyun[no] = Object.assign({ t: new Date().toLocaleDateString('sv') }, ozet); kayitYaz(k);
     noCiz(ilk ? 'oyun' : false); tonBitis();
     if (c && !c.querySelector('.altin-sticker')) {                             // ilk bitişte sticker köşeye yapışır, sonra defterdeki yerine uçar
-      const s = altinSticker(no); s.classList.add('yapis'); c.appendChild(s);
-      if (ilk) setTimeout(() => { if (buEkran === ekranNo && s.isConnected) defteraUc(no, s); }, 1300);
+      // 11 Aralık 2026: sticker arkalığından soyulur, köşeye yapışır (stickerSoy), sonra defterdeki yerine uçar
+      stickerSoy(c, no).then(s => { if (ilk) setTimeout(() => { if (buEkran === ekranNo && s.isConnected) defteraUc(no, s); }, 500); });
     }
     { const [x, y] = merkez(c || kagit); kivilcim(x, y, 30); }
     soz('you-did-it');
