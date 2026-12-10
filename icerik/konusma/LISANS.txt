@@ -1,0 +1,12 @@
+Bisco English Words - cihazda konuşma tanıma / on-device speech recognition
+
+vosk.js
+  vosk-browser 0.0.8 - https://github.com/ccoreilly/vosk-browser
+  License: Apache License 2.0 - https://www.apache.org/licenses/LICENSE-2.0
+
+model-en-small.tar.gz
+  vosk-model-small-en-us-0.15 (Alpha Cephei) - https://alphacephei.com/vosk/models
+  License: Apache License 2.0 - https://www.apache.org/licenses/LICENSE-2.0
+  Repacked from the original zip into a gzipped tar (top folder "model/"); files unchanged.
+
+Recognition runs inside the browser (WebAssembly). Audio is not recorded and is not sent anywhere.

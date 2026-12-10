@@ -4,10 +4,12 @@
 // Kurulumda kabuk iner (sayfa, betikler, veri, küçük resimler); sayfa açılınca ('durum' mesajı) sahneler, sesler ve çeviriler arka planda iner, sayfaya ilerleme iletilir.
 // Ses (Range isteği): önbellekteki tam dosyadan istenen parça 206 olarak verilir (Safari sesi ancak böyle çalar).
 // dosyalar.js değişince tarayıcı bu worker'ı yeniler (kayıtta updateViaCache: 'none').
+// 10 Aralık 2026 (Söyle adımı): self.ISTEGE = {yol: özet} toplu indirmeye girmez (konuşma modeli 41 MB, vosk.js 5,8 MB); ilk istekte iner ve önbellekte kalır.
 importScripts('icerik/dosyalar.js');
+self.ISTEGE = self.ISTEGE || {};
 const ONBELLEK = 'bisco-kitap';
 const KOK = new URL('./', self.registration.scope);
-const anahtar = yol => new URL(yol, KOK).href + '?h=' + self.DOSYA[yol];
+const anahtar = yol => new URL(yol, KOK).href + '?h=' + (self.DOSYA[yol] || self.ISTEGE[yol]);
 const dosyaUrl = yol => new URL(yol.split('/').map(encodeURIComponent).join('/'), KOK).href;
 
 // 30 Kasım 2026 (GitHub'da denendi): toplu indirmede birkaç dosya ağdan gelmeyebiliyor. İnmeyenler 3 tura kadar yeniden denenir;
@@ -48,7 +50,7 @@ self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(indir(se
 // Etkinleşme kısa tutulur: worker etkinleşmeden sayfanın istekleri bekler. Tam indirme etkinleşmede değil, sayfanın 'durum' mesajında başlar.
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    const gecerli = new Set(Object.keys(self.DOSYA).map(anahtar)), c = await caches.open(ONBELLEK);
+    const gecerli = new Set(Object.keys(self.DOSYA).concat(Object.keys(self.ISTEGE)).map(anahtar)), c = await caches.open(ONBELLEK);
     for (const r of await c.keys()) if (!gecerli.has(r.url)) await c.delete(r);
     await self.clients.claim();
   })());
@@ -81,7 +83,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || u.origin !== KOK.origin || !u.pathname.startsWith(KOK.pathname)) return;
   let yol = decodeURIComponent(u.pathname.slice(KOK.pathname.length));
   if (yol === '' || yol.endsWith('/')) yol += 'index.html';
-  if (!self.DOSYA[yol]) return;                                                  // listede olmayan dosya: tarayıcı kendisi ister
+  if (!self.DOSYA[yol] && !self.ISTEGE[yol]) return;                             // listede olmayan dosya: tarayıcı kendisi ister
   const k = anahtar(yol);
   e.respondWith((async () => {
     const c = await caches.open(ONBELLEK), var_ = await c.match(k);

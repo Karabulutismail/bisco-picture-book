@@ -1,0 +1,54 @@
+/* Bisco sesli sayfa sahnesi: ortak görünüş (10 Aralık 2026). ortak\sahne-sayfa.js ile birlikte; Bisco English Words (ders\index.html)
+   ve Bisco Picture Book aynı dosyayı kullanır (kitapta kopyası: kopyala.ps1). Renk değişkenleri (--kart-golge, --murekkep) sayfanın kendisindedir.
+   Aşağıdaki kurallar ders\index.html'den buraya taşındı. */
+
+/* 9 Aralık 2026, kullanıcı: "telefon ekranı ile uyumuna bak, kişi kaydırmak zorunda kalmasın". Sahne resmi uzun (768×1376) olduğu için
+   resim ekran enine göre büyüyüp sayfanın içinde kaydırma gerektiriyordu. Artık sahne kalan yüksekliğe sığacak kadar daraltılır (sahneSigdir)
+   ve ortalanır. */
+.sayfa.sahneli{flex:1 1 0;padding:0;overflow:hidden;background:transparent;box-shadow:none;border-radius:0;display:flex;align-items:center;justify-content:center}
+.sayfa.sahneli .sahne-cerceve{flex:none;border-radius:26px;overflow:hidden;box-shadow:0 4px 0 var(--kart-golge);container-type:inline-size}
+/* sahne daralınca işaretler ve büyüteç çerçevesi ekran enine (vw) göre değil sahnenin enine (cqw) göre ölçülür; oran eskisiyle aynı kalır */
+.sayfa.sahneli .nokta .isaret{width:calc(clamp(24px,8.7cqw,36px) * var(--isaret-olcek,1))}
+.sayfa.sahneli .buyutec-cam{border-width:clamp(4px,1.9cqw,9px)}
+.sahne-cerceve{position:relative;width:100%}
+.sahne-cerceve img{width:100%;display:block}
+/* 3 Aralık 2026, kullanıcı: "saça değil de saçın yanındaki noktaya tıklayınca açılsın kelime ve telaffuz". Dokunma yalnızca işarette
+   (.nokta dokunmayı geçirir, .isaret yakalar). Nesnenin üstündeki alan yalnızca çalarken görünen çerçevedir. Kullanıcı: "body noktasına tıklandığında
+   vücudun etrafındaki Sarı şerit yanıp sönebilir, ya da diz kelimesine tıkladığımızda dizinin etrafındaki sarı daire yanıp sönebilir" ve
+   "sarı kesik çerçevenin şeritlerin yanıp sönmesi". Çerçevenin boyu noktanın 5. ve 6. değeri (en ve boy, resim eninin yüzdesi). */
+.nokta{position:absolute;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:transparent;display:flex;justify-content:center;pointer-events:none}
+.nokta::before,.nokta::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;pointer-events:none}
+.nokta::before{border:7px solid rgba(60,35,0,.35)}
+.nokta::after{border:4px dashed #FFC93C}
+/* 10 Aralık 2026, kullanıcı (21. tema castle, 46. tema mevsimler): "mevsim isimlerinde sarı çizgi o mevsimin tamamını içeren dikdörtgen sarı çizgi olsun".
+   sh.dikdortgen listesindeki kelimelerin çerçevesi dikdörtgendir. */
+.nokta.kutu,.nokta.kutu::before,.nokta.kutu::after{border-radius:10px}
+.nokta.caliyor::before,.nokta.caliyor::after{animation:seritYanSon .7s ease-in-out infinite}
+@keyframes seritYanSon{0%,100%{opacity:1}50%{opacity:.15}}
+.nokta-yazi{display:none;z-index:2;position:absolute;top:92%;white-space:nowrap;background:rgba(255,255,255,.92);color:var(--murekkep);font-weight:900;font-size:13px;padding:1px 7px;border-radius:9px;box-shadow:0 2px 0 rgba(0,0,0,.15);pointer-events:none}
+.nokta.caliyor .nokta-yazi{display:block;background:#FFC93C}
+.nokta.caliyor{z-index:2}
+/* 29 Kasım 2026 (kullanıcı: "noktalar olsun görülür derecede büyük, başta tıklanmayan noktalar silik kalsın, tıklandıkça canlı renkli olsun"):
+   her nesnenin üst köşesinde büyük bir işaret; dokunulmamışken yarı saydam beyaz ve hafifçe nefes alır, dokununca kelimenin renginde parlar */
+.nokta .isaret{position:absolute;left:80%;top:20%;width:calc(clamp(26px,8vw,36px) * var(--isaret-olcek,1));aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,255,255,.5);border:3px solid rgba(255,255,255,.95);box-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:auto;cursor:pointer;animation:isaretNefes 1.8s ease-in-out infinite}
+.nokta .isaret::before{content:"";position:absolute;inset:-45%;border-radius:50%}   /* parmak için işaretten biraz geniş dokunma alanı */
+/* 3 Aralık 2026: küçük nesne için turuncu büyüteç (BiscoCousin'in büyüteci gibi), asıl yerinde halka ve kesik çizgi */
+.buyutec{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.buyutec-cam{position:absolute;inset:0;border-radius:50%;background-repeat:no-repeat;background-color:#fff;border:clamp(5px,1.7vw,9px) solid #F5862A;box-shadow:0 0 0 2px #fff,0 5px 12px rgba(0,0,0,.4)}
+.buyutec-sap{position:absolute;left:50%;top:50%;width:36%;height:14%;background:#C9651A;border:2px solid #fff;border-radius:99px;transform-origin:0 50%;transform:translateY(-50%) rotate(var(--aci,135deg)) translateX(128%);box-shadow:0 3px 6px rgba(0,0,0,.35)}
+.buyutec-halka{position:absolute;width:6.8%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #F5862A;box-shadow:0 0 0 2px rgba(255,255,255,.9),inset 0 0 0 2px rgba(255,255,255,.9);pointer-events:none}
+.buyutec-cizgi{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.buyutec-cizgi line{stroke:#F5862A;stroke-width:.9;stroke-dasharray:2.2 1.6;stroke-linecap:round}
+.buyutec-cizgi line.alt{stroke:#fff;stroke-width:1.9;stroke-dasharray:none}
+.nokta .isaret::after{content:"";position:absolute;inset:30%;border-radius:50%;background:rgba(255,255,255,.95)}
+.nokta.dinlendi .isaret{background:var(--renk);animation:isaretPat .4s cubic-bezier(.3,1.6,.6,1);box-shadow:0 0 0 3px color-mix(in srgb,var(--renk) 40%,transparent),0 3px 7px rgba(0,0,0,.4)}
+.nokta.dinlendi .isaret::after{inset:18% 46% 50% 20%;background:rgba(255,255,255,.75)}
+/* 10 Aralık 2026 "Bul ve dokun" (deneme; sahne-sayfa.js bul): doğru dokunuşta nesnenin çerçevesi yeşil yanar; ikinci yanlıştan sonra aranan işaret parlar */
+.nokta.bul-dogru{z-index:2}
+.nokta.bul-dogru::before{opacity:1;border-color:rgba(255,255,255,.9)}
+.nokta.bul-dogru::after{opacity:1;border:5px solid #3DB46D;animation:isaretPat .35s cubic-bezier(.3,1.6,.6,1)}
+.nokta.bul-dogru .isaret{background:#3DB46D;border-color:#fff}
+.nokta.bul-ipucu .isaret{animation:bulIpucu .9s ease-in-out infinite}
+@keyframes bulIpucu{0%,100%{transform:translate(-50%,-50%) scale(1);box-shadow:0 0 0 0 rgba(255,201,60,.9),0 2px 6px rgba(0,0,0,.4)}50%{transform:translate(-50%,-50%) scale(1.25);box-shadow:0 0 0 10px rgba(255,201,60,0),0 2px 6px rgba(0,0,0,.4)}}
+@keyframes isaretNefes{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.13)}}
+@keyframes isaretPat{0%{transform:translate(-50%,-50%) scale(.5)}100%{transform:translate(-50%,-50%) scale(1)}}

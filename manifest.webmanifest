@@ -1,7 +1,7 @@
 {
-  "name": "Bisco Picture Book",
+  "name": "Bisco English Picture Book",
   "short_name": "Picture Book",
-  "description": "BiscoEnglish: 100 sesli, resimli ve dokunmalı sayfa, 1000 İngilizce kelime. A bite of English.",
+  "description": "BiscoEnglish: 100 sesli, resimli ve dokunmalı sayfa, 1000 İngilizce kelime; dinle, bul ve söyle. A bite of English.",
   "id": "./",
   "lang": "tr",
   "start_url": "./",
