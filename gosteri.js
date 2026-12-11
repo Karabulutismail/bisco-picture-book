@@ -10,7 +10,13 @@
 // &adet=5: sayfa, sayfa+1 … art arda oynanır; her temanın oyunu bitince parmak sonraki oka dokunur, sayfa çevrilir. Video son temanın oyunuyla biter.
 // Adres: index.html?gosteri=1&sayfa=6  İsteğe bağlı: &adet=1..10, &mod=yazili|yazisiz, &dil=tr, &yanlis=0.1 (bulmada ara sıra yanlış dokunuş),
 //   &yardim=0.2 (söylemede ara sıra "duyup tekrar etti"), &hiz=1 (düşünme ve parmak hızı; sesler değişmez).
-// Kayıt: Bisco English Words gosteri\ (Gösteri stüdyosu), "Video türü: Picture Book". Stüdyoya iletiler: {bisco: 'gosteri', durum: 'basladi' | 'bitti' | 'takildi', bolge}.
+// 11 Aralık 2026, Shorts (PICTURE BOOK APP\SHORTS STÜDYOSU; kullanıcı: "sesli kitabın uygulamasından shorts yapmak isterim, oyunlu ve oyunsuz seçenekler olsun"):
+//   &oyunsuz      oyun yok: 10 nokta dinlenir, altın sticker soyulur ve deftere uçar, video biter
+//   &tekrar       (oyunsuzda) sticker'dan sonra 10 kelime yetişkin sesle art arda bir kez daha söylenir, nokta parlar
+//   &nokta=N      dinleme bölümünde yukarıdan aşağı ilk N nokta (1–10); oyun önce bu kelimelerden sorar
+//   &tur=N        oyunda N tur (1–10; index.html OYUN_TUR)
+//   &yalnizOyun   dinleme atlanır, sayfa açılınca oyun başlar
+// Kayıt: Bisco English Words gosteri\ (Gösteri stüdyosu), "Video türü: Picture Book"; Shorts için PICTURE BOOK APP\SHORTS STÜDYOSU. Stüdyoya iletiler: {bisco: 'gosteri', durum: 'basladi' | 'bitti' | 'takildi', bolge}.
 // Gösteri cihazın gerçek kitap kaydına (localStorage bisco-kitap) DOKUNMAZ: kayıt bellekte geçicidir. Çevrimdışı indirme (sw.js) gösteride başlatılmaz.
 // Adreste "gosteri" yoksa bu dosya hiçbir şey yapmaz.
 (function () {
@@ -20,7 +26,8 @@
   const sinir = (x, a, b, v) => { x = parseFloat(x); return isFinite(x) ? Math.min(b, Math.max(a, x)) : v; };
   const mod = A.get('mod') === 'yazili' ? 'yazili' : 'yazisiz';
   const ayar = { sayfa: Math.max(1, +(A.get('sayfa') || 1) | 0), adet: Math.round(sinir(A.get('adet'), 1, 10, 1)), mod, dil: A.get('dil') || (mod === 'yazili' ? 'en' : 'tr'),
-    yanlis: sinir(A.get('yanlis'), 0, .5, .1), yardim: sinir(A.get('yardim'), 0, .5, .2), hiz: sinir(A.get('hiz'), .3, 3, 1) };
+    yanlis: sinir(A.get('yanlis'), 0, .5, .1), yardim: sinir(A.get('yardim'), 0, .5, .2), hiz: sinir(A.get('hiz'), .3, 3, 1),
+    oyunsuz: A.has('oyunsuz'), tekrar: A.has('tekrar'), nokta: Math.round(sinir(A.get('nokta'), 1, 10, 10)), yalnizOyun: A.has('yalnizOyun') };
   window.BISCO_GOSTERI = true;
 
   // ---- 1) geçici kayıt: gerçek ilerleme korunur; rehber eli kapalı (parmak onun yerine), veli yazıları kapalı ----
@@ -131,15 +138,35 @@
     // 4a) sesli sayfa: 10 nokta, resimde yukarıdan aşağı (çocuk gibi: aynı sırada değil, satır satır). Her dokunuşta önce yetişkin, sonra Puck söyler.
     const noktalar = () => $$('.sayfa-ekran .nokta');
     const sira = noktalar().map(n => ({ n, r: n.getBoundingClientRect() })).sort((a, b) => (a.r.top - b.r.top) || (a.r.left - b.r.left)).map(x => x.n);
+    const dinlenecek = ayar.yalnizOyun ? [] : sira.slice(0, ayar.oyunsuz ? sira.length : ayar.nokta);   // oyunsuzda sticker için 10'u da
     for (let tur = 0; tur < 2; tur++) {
-      for (const n of sira) {
+      for (const n of dinlenecek) {
         if (n.classList.contains('dinlendi') || !n.isConnected) continue;
         await dokun(isaret(n), 150);
         const t = Date.now(); while (n.classList.contains('caliyor') && Date.now() - t < 7000) { await kilitAc(); await w(60); }
         await duraksa(250, 550);
       }
     }
-    // 4b) oyun düğmesi (sayfa dinlenince çıkar)
+    if (ayar.oyunsuz) {
+      // oyunsuz: 10. noktada sticker soyulur, köşeye yapışır, defter açılır, sticker yerine uçar, defter kapanır
+      await w(400); if (parmak) parmak.style.opacity = '0';
+      await sesBitsin();
+      { const t1 = Date.now(); while (!$('.defter-kat') && Date.now() - t1 < 6000) await new Promise(r => setTimeout(r, 80)); }
+      { const t1 = Date.now(); while ($('.defter-kat') && Date.now() - t1 < 12000) await new Promise(r => setTimeout(r, 80)); }
+      if (ayar.tekrar) {                                                      // hızlı tekrar: 10 kelime yetişkin sesle, nokta parlar
+        await w(700); const dizi = noktalar(), kel = sayfaKelimeleri();
+        for (const n of sira) {
+          const i = dizi.indexOf(n); if (i < 0 || !kel[i]) continue;
+          let url = null; try { url = kelimeSesi(kel[i], 'Heart') || kelimeSesi(kel[i], 'Puck'); } catch (e) { }
+          n.classList.add('caliyor'); try { await cal(url); } catch (e) { } n.classList.remove('caliyor');
+          await w(220);
+        }
+      }
+      await w(600);
+      return true;
+    }
+    // 4b) oyun düğmesi (sayfa dinlenince çıkar; Shorts'ta sayfanın bir kısmı dinlendiyse ya da dinleme atlandıysa gösteri açar)
+    if (ayar.yalnizOyun || ayar.nokta < sira.length) { const o = $('.oyun-dugme'); if (o && o.hidden) { await w(ayar.yalnizOyun ? 300 : 500); o.hidden = false; o.classList.add('gel', 'parla'); } }
     let t = Date.now(), od; while (!gorunur(od = $('.oyun-dugme')) && Date.now() - t < 6000) await w(80);
     await sesBitsin(); await w(1300);
     // ilk soru oyun düğmesine dokunur dokunmaz gelebilir (yönerge cihazda bir kez söylenir; 2. sayfadan sonra hemen soru): sayaç dokunuştan önce alınır

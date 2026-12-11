@@ -385,7 +385,8 @@ const REHBER_YAZI = {
 // tekrar eder (Bisco English Words konuşma durağının 2. bölümü gibi). Sonuç işarette kalır: yeşil kendi söyledi, sarı duyup tekrar etti, gri geçti.
 // "Şimdi konuşamam" düğmesi mikrofonu kapatır; oyun yalnızca bul olarak sürer. Kayıt cihazda: oyun[sayfa] = {t, n, kendi, yardim, bulIlk}.
 // 11 Aralık 2026, kullanıcı: "picturebook oyun modunda 10unu da sorsun" (önce 5). Sayfanın 10 kelimesinin hepsi, her oyunda başka sırayla.
-const OYUN_TUR = 10;                                         // bir oyunda kaç kelime (sayfadaki kelimelerden rastgele sırayla)
+// 11 Aralık 2026 (Shorts stüdyosu): gösteride &tur=N ile kısa oyun (1–10 tur); uygulamada her zaman 10
+const OYUN_TUR = ADRES.has('gosteri') && +ADRES.get('tur') > 0 ? Math.min(10, +ADRES.get('tur') | 0) : 10;   // bir oyunda kaç kelime (sayfadaki kelimelerden rastgele sırayla)
 const OVGU = ['great-job', 'well-done', 'you-got-it', 'super', 'awesome'];
 const KONUSMA_KOK = KOK + 'konusma/';
 let konusmasiz = false;                                      // "şimdi konuşamam" (bu oturumda)
@@ -406,9 +407,10 @@ const bitenSayisi = () => Object.keys(bitenler()).length;
 const oyunlar = () => kayitOku().oyun || {};
 // 11 Aralık 2026, kullanıcı: "free picturebookta oyun olmayacak, uygulamayı paketlerken oyunu çıkaracağız ama Youtube videoları için gösteri modunda olacak".
 // Oyunsuz sürümde oyun düğmesi hiç çıkmaz; altın sticker sayfanın 10 kelimesi dinlenince gelir (kullanıcı: "Sayfa dinlenince"). Oyun kodu durur.
-// OYUNSUZ_SURUM paketlerken true yapılır; GitHub yayını şimdilik oyunlu. Denemek için ?oyunsuz. Gösteri modunda (?gosteri=1) oyun her zaman açık.
+// OYUNSUZ_SURUM paketlerken true yapılır; GitHub yayını şimdilik oyunlu. Denemek için ?oyunsuz. Gösteri modunda (?gosteri=1) oyun açık;
+// 11 Aralık 2026 (Shorts stüdyosu): gösteride de ?oyunsuz verilirse oyunsuz oynar (oyunsuz Shorts için).
 const OYUNSUZ_SURUM = false;
-const OYUNSUZ = (OYUNSUZ_SURUM || ADRES.has('oyunsuz')) && !ADRES.has('gosteri');
+const OYUNSUZ = ADRES.has('oyunsuz') || (OYUNSUZ_SURUM && !ADRES.has('gosteri'));
 const stickerler = () => OYUNSUZ ? bitenler() : oyunlar();                     // sticker kazanılan sayfalar: oyunsuzda dinlenen, oyunluda oyunu biten
 const yazili = () => kayitOku().mod === 'yazili';
 const simgeYolu = no => `${KOK}simge/${no}.png`;
@@ -979,7 +981,10 @@ function sayfaAc(no, yon) {
     oyunDugme.innerHTML = SVG.dur; oyunDugme.classList.add('calar'); oyunDugme.setAttribute('aria-label', 'Stop the game');
     hepsi.innerHTML = SVG.hoparlor; hepsi.setAttribute('aria-label', 'Listen again'); hepsi.classList.remove('calar');
     noEl.hidden = true; atla.hidden = konusmasiz; mom.hidden = konusmasiz;
-    const sira = karistir(kelimeler.map((w, i) => i)).slice(0, Math.min(OYUN_TUR, kelimeler.length));
+    // gösteride sayfanın bir kısmı dinlendiyse (Shorts: &nokta=5) oyun önce dinlenen kelimelerden sorar
+    const havuz = window.BISCO_GOSTERI && dinlenen.size && dinlenen.size < kelimeler.length
+      ? [...karistir([...dinlenen]), ...karistir(kelimeler.map((w, i) => i).filter(i => !dinlenen.has(i)))] : karistir(kelimeler.map((w, i) => i));
+    const sira = havuz.slice(0, Math.min(OYUN_TUR, kelimeler.length));
     const durumlar = sira.map(() => ''); const sayacGuncel = r => sayacCiz(durumlar.map((d, j) => d || (j === r ? 'simdi' : '')));
     sayacGuncel(0);
     oyun = { dokun: () => { } };
