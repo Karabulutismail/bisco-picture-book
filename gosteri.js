@@ -40,10 +40,51 @@
   sahte.setItem('bisco-kitap', JSON.stringify({ mod, anaDil: ayar.dil, rehber: 'kapali', rehberYazi: false, sonSayfa: ayar.sayfa, tamam: {}, oyun: {} }));
   try { if (navigator.serviceWorker) navigator.serviceWorker.register = () => new Promise(() => { }); } catch (e) { }   // kayıt sırasında 48 MB inmesin
   { const s = document.createElement('style'); s.textContent = '.konus-atla{display:none!important}'; document.head.appendChild(s); }   // "Şimdi konuşamam" videoda görünmez
+  // 11 Aralık 2026, kullanıcı: "gösteri modunu izleyenler ortada üstte Bisco English logomuzu görsün. çıkan ürünlere onu ekleyelim".
+  // Logo gösterinin kendisinde: hangi stüdyoyla (Gösteri, Shorts) kaydedilirse kaydedilsin videoda görünür. Dokunmayı engellemez, parmağın altında kalır.
+  {
+    const s = document.createElement('style');
+    s.textContent = '#gosteri-logo{position:fixed;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(-50%);width:min(22vw,86px);height:auto;z-index:45990;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}';
+    document.head.appendChild(s);
+    const logoKoy = () => { if (document.getElementById('gosteri-logo')) return; const i = document.createElement('img'); i.id = 'gosteri-logo'; i.alt = ''; i.draggable = false; i.src = 'icerik/gorseller/logo.png'; document.body.appendChild(i); };
+    if (document.body) logoKoy(); else addEventListener('DOMContentLoaded', logoKoy);
+  }
 
   const HIZ = ayar.hiz, w = ms => new Promise(r => setTimeout(r, ms / HIZ));
   const duraksa = (a, b) => w(a + Math.random() * (b - a));
   const ilet = (durum, ek) => { try { parent.postMessage(Object.assign({ bisco: 'gosteri', durum, bolge: ayar.sayfa, tur: 'kitap' }, ek || {}), '*'); } catch (e) { } };
+  // ---- abone ol animasyonu (11 Aralık 2026, kullanıcı: "video içinde de subscribe butonunu seçmesi için bir animasyon çıksın aşağıda") ----
+  // Altta kırmızı SUBSCRIBE düğmesi ve zil gelir, eldiven dokunur, düğme griye döner (SUBSCRIBED ✓), zil sallanır, sonra gider (~4,5 sn).
+  // Videonun 8. saniyesinde bir kez (sürücüyü durdurmaz) ve bitişte bir kez. YouTube logosu yok. Dokunmayı engellemez. Words gösterisinde aynı kod: ortak/gosteri.js.
+  const ABONE_EL = 'icerik/gorseller/rehber/eldiven.png';
+  const bekleMs = ms => new Promise(r => setTimeout(r, ms));
+  async function abone() {
+    if (!document.getElementById('g-abone-stil')) {
+      const s = document.createElement('style'); s.id = 'g-abone-stil';
+      s.textContent = `.g-abone{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translate(-50%,40px) scale(.8);opacity:0;z-index:2147483000;pointer-events:none;transition:transform .45s cubic-bezier(.3,1.5,.6,1),opacity .3s}
+.g-abone.gel{transform:translate(-50%,0) scale(1);opacity:1}
+.g-abone.git{transform:translate(-50%,30px) scale(.8);opacity:0}
+.g-abone-dugme{display:flex;align-items:center;gap:8px;background:#E0392B;color:#fff;padding:11px 20px 11px 15px;border-radius:999px;font:800 19px/1 "Segoe UI",system-ui,sans-serif;letter-spacing:.6px;white-space:nowrap;box-shadow:0 4px 0 #A3261B,0 8px 18px rgba(0,0,0,.28);transition:background .25s,box-shadow .25s}
+.g-abone-dugme svg{width:22px;height:22px;fill:#fff;transform-origin:50% 12%}
+.g-abone.abone .g-abone-dugme{background:#8C8C8C;box-shadow:0 4px 0 #626262,0 8px 18px rgba(0,0,0,.22)}
+.g-abone.abone svg{animation:gAboneZil .5s ease-in-out 3}
+@keyframes gAboneZil{0%,100%{transform:rotate(0)}25%{transform:rotate(20deg)}75%{transform:rotate(-20deg)}}
+.g-abone-el{position:absolute;left:50%;top:50%;width:48px;height:72px;transform:translate(70px,60px);opacity:0;transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .25s;filter:drop-shadow(0 5px 4px rgba(0,0,0,.35))}
+.g-abone.yaklas .g-abone-el{transform:translate(-8px,-4px);opacity:1}
+.g-abone.bas .g-abone-el{transform:translate(-8px,-4px) scale(.86)}`;
+      document.head.appendChild(s);
+    }
+    const k = document.createElement('div'); k.className = 'g-abone';
+    k.innerHTML = '<div class="g-abone-dugme"><svg viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg><span>SUBSCRIBE</span></div><img class="g-abone-el" alt="" draggable="false">';
+    k.querySelector('img').src = ABONE_EL;
+    document.body.appendChild(k);
+    await bekleMs(60); k.classList.add('gel');
+    await bekleMs(800); k.classList.add('yaklas');
+    await bekleMs(700); k.classList.add('bas');
+    await bekleMs(160); k.classList.add('abone'); k.querySelector('span').textContent = 'SUBSCRIBED ✓'; k.classList.remove('bas');
+    await bekleMs(1900); k.classList.add('git');
+    await bekleMs(500); k.remove();
+  }
   // kitabın genel adları (cal, calan, kelimeSesi, sayfaBul) index.html'in betiğindedir; çalışma anında okunur
   let simdiki = ayar.sayfa;                                                   // oynanan sayfa (adet > 1 ise ilerler)
   const sayfaKelimeleri = () => { try { return (sayfaBul(simdiki) || {}).kelimeler || []; } catch (e) { return []; } };
@@ -117,6 +158,7 @@
     // her söz kaydedilir: oyunda aranan kelime, söylenen sesin hangi kelimenin olduğundan anlaşılır
     try { const eski = window.cal; window.cal = url => { sonUrl = url; urlSay++; return eski(url); }; } catch (e) { }
     ilet('basladi');
+    setTimeout(() => { abone().catch(() => { }); }, 8000);                     // abone ol animasyonu: 8. saniyede (sürücü sürer)
     await w(1400); await sesBitsin();                                         // ilk sayfada "Tap and listen!"
     let son = ayar.sayfa;
     try { son = Math.min(ayar.sayfa + ayar.adet - 1, VERI.length); } catch (e) { }
@@ -132,7 +174,8 @@
     // 4d) son temanın "You did it!", yıldız ve rozeti; birkaç saniye sonra video biter
     await w(2000);
     if (parmak) parmak.style.opacity = '0';
-    await w(500); ilet('bitti', { sn: sn(), sayfa: ayar.sayfa, son });
+    await abone();                                                            // bitişte abone ol animasyonu, sonra video biter
+    await w(300); ilet('bitti', { sn: sn(), sayfa: ayar.sayfa, son });
   }
   async function sayfaOyna() {
     // 4a) sesli sayfa: 10 nokta, resimde yukarıdan aşağı (çocuk gibi: aynı sırada değil, satır satır). Her dokunuşta önce yetişkin, sonra Puck söyler.
