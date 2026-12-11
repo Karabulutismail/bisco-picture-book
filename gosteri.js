@@ -266,5 +266,12 @@
     await w(900);
     return true;
   }
-  addEventListener('load', () => setTimeout(() => surucu().catch(e => { window.__gosteriHata = String(e && e.stack || e); ilet('takildi', { yer: 'hata: ' + (e && e.message || e) }); }), 300));
+  const baslat = () => surucu().catch(e => { window.__gosteriHata = String(e && e.stack || e); ilet('takildi', { yer: 'hata: ' + (e && e.message || e) }); });
+  // bekle=1 (Shorts stüdyosu, 11 Aralık 2026; kullanıcı: "intro son karesi çok fazla kalıyor ekranda, takılma gibi görünüyor"): sayfa yüklenince 'hazir' iletilir,
+  // sürücü stüdyonun {bisco:'gosteri-basla'} iletisini bekler. Stüdyo kaydı sayfa hazırken başlatır; intro sonradan, kayıttan bağımsız eklenir.
+  if (A.has('bekle')) {
+    let basladi = false;
+    addEventListener('message', e => { if (!basladi && e.data && e.data.bisco === 'gosteri-basla') { basladi = true; baslat(); } });
+    addEventListener('load', () => setTimeout(() => ilet('hazir'), 300));
+  } else addEventListener('load', () => setTimeout(baslat, 300));
 })();
