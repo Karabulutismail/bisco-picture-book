@@ -56,6 +56,15 @@ img{-webkit-user-drag:none;user-select:none}
 .hoparlor.kucuk{width:56px;height:56px;flex:none;box-shadow:0 4px 0 #7449B3}
 .hoparlor.kucuk svg{width:28px;height:28px}
 .hoparlor.calar{animation:nabiz 1s infinite}
+/* 11 Aralık 2026, kullanıcı: "ses çalarken hoparlör simgesinin etrafında ses dalgaları olsun ki tekrar dinlemek istediğinde oraya basacağını bilsin".
+   Oyunda aranan kelime çalarken (ilk söyleyiş, tekrar ve yanlıştan sonra) hoparlörden halkalar yayılır, simgedeki ses yayları yanıp söner. */
+.hoparlor{position:relative}
+.hoparlor.dalgali{animation:nabiz .9s infinite}
+.hoparlor.dalgali::before,.hoparlor.dalgali::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:3px solid rgba(156,106,222,.8);animation:sesDalga 1.1s ease-out infinite;pointer-events:none}
+.hoparlor.dalgali::after{animation-delay:.55s}
+.hoparlor.dalgali svg path:nth-child(2){animation:sesYay .5s ease-in-out infinite alternate}
+@keyframes sesDalga{from{transform:scale(1);opacity:.9}to{transform:scale(1.8);opacity:0}}
+@keyframes sesYay{from{opacity:.3}to{opacity:1}}
 .oynat{width:112px;height:112px;border-radius:50%;background:var(--yesil);box-shadow:0 7px 0 var(--yesil-koyu);display:grid;place-items:center;animation:nabiz 1.6s ease-in-out infinite}
 .oynat svg{width:52px;height:52px;fill:#fff}
 .oynat:active{transform:translateY(4px);box-shadow:0 3px 0 var(--yesil-koyu);animation:none}
@@ -71,6 +80,44 @@ img{-webkit-user-drag:none;user-select:none}
 .pwa-yukle{color:var(--yesil-koyu)}
 .pwa-yukle b{color:var(--yesil-koyu)}
 .kapak .logo{width:min(64vw,250px);height:auto}
+/* 11 Aralık 2026, kullanıcı: "ana marka altındaki bir ürün gibi olacak Words ile Picture Book". Words'ün giriş ekranındaki şeridin aynısı
+   (BISCO ENGLISH WORDS\index.html #urun): logonun altında çikolata kahvesi zemin, krem yazı, beyaz kenar. */
+.kapak-marka{display:flex;flex-direction:column;align-items:center}
+.kapak-urun{display:block;margin-top:-4%;padding:.04em .8em .12em;font-family:"Arial Rounded MT Bold","Nunito","Segoe UI",system-ui,sans-serif;font-size:min(6.8vw,27px);font-weight:900;line-height:1.15;letter-spacing:.03em;white-space:nowrap;color:#FFF3D6;text-shadow:0 2px 0 #3E1E0B;background:linear-gradient(#8E5328,#5B2F14);border:3px solid #fff;border-radius:999px;box-shadow:inset 0 3px 0 rgba(255,255,255,.22),0 4px 0 #3E1E0B,0 8px 12px rgba(74,46,20,.25);animation:urunGir .6s .2s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes urunGir{from{transform:scale(0) rotate(-8deg)}to{transform:none}}
+/* 11 Aralık 2026, kullanıcı: "picture book girişi bir masal kitabının açılışı gibi olsun bence, words ile aynı açılış ekranı olmasın".
+   Uygulama açılınca kapalı, bez ciltli bir masal kitabı gelir (altın çerçeve, logo, ürün şeridi, resim penceresi); kendiliğinden ya da dokununca
+   kapağı açılır, içinden altın ışık taşar, kitabın içine girilir ve kapak ekranı görünür. Yazı yok (yalnızca marka). ?sayfa= ve gösteri modunda çıkmaz. */
+#masal{position:fixed;inset:0;z-index:50000;display:grid;place-items:center;overflow:hidden;cursor:pointer;background:radial-gradient(circle at 50% 42%,#7A4C2A 0,#4A2A14 58%,#26150A 100%);perspective:1500px;transition:opacity .7s ease}
+#masal.bitti{opacity:0;pointer-events:none}
+.masal-kitap{position:relative;width:min(74vw,320px);aspect-ratio:3/4;transform-style:preserve-3d;animation:masalGel 1s cubic-bezier(.2,1.25,.4,1) both;transition:transform 1.6s cubic-bezier(.5,0,.3,1) .75s}
+@keyframes masalGel{from{transform:translateY(40px) scale(.82) rotateX(16deg);opacity:0}to{transform:none;opacity:1}}
+#masal.acildi .masal-kitap{transform:translateX(18%) scale(1.7)}
+/* sayfa kenarları ve içteki ilk sayfa */
+.masal-ic{position:absolute;inset:2.5% 0 2.5% 3%;border-radius:2px 10px 10px 2px;background:linear-gradient(90deg,#EAD9B6 0,#FFF8E6 7%,#FFF8E6 100%);box-shadow:3px 0 0 #F3E6C8,6px 1px 0 #E8D6B0,9px 2px 0 #DCC79C,0 14px 26px rgba(0,0,0,.45);overflow:hidden}
+.masal-ic::before{content:'';position:absolute;inset:-20%;background:radial-gradient(circle at 50% 48%,rgba(255,226,140,.95) 0,rgba(255,200,90,.55) 22%,rgba(255,240,200,0) 55%);opacity:0;transform:scale(.4);transition:opacity .9s .35s,transform 1.4s .35s cubic-bezier(.2,.8,.3,1)}
+#masal.acildi .masal-ic::before{opacity:1;transform:scale(1.2)}
+/* kapak: sol kenarından menteşeli döner */
+.masal-kapak{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;transition:transform 1.5s cubic-bezier(.55,.05,.3,1)}
+#masal.acildi .masal-kapak{transform:rotateY(-165deg)}
+.masal-on,.masal-arka{position:absolute;inset:0;border-radius:5px 14px 14px 5px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.masal-on{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;padding:9% 8% 9% 12%;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,rgba(0,0,0,.03) 2px 4px),radial-gradient(circle at 40% 30%,#8E2433 0,#6E1726 55%,#4E0E1A 100%);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),inset -6px 0 10px rgba(0,0,0,.25),0 16px 30px rgba(0,0,0,.5)}
+.masal-on::before{content:'';position:absolute;left:0;top:0;bottom:0;width:8%;border-radius:5px 0 0 5px;background:linear-gradient(90deg,#3A0912,#5E1220 60%,#2E070E);box-shadow:1px 0 0 rgba(231,185,90,.55),3px 0 0 #3A0912}
+.masal-cerceve{position:absolute;inset:5% 5% 5% 12%;border:3px solid #E7B95A;border-radius:10px;box-shadow:inset 0 0 0 3px #6E1726,inset 0 0 0 5px rgba(231,185,90,.55),0 0 12px rgba(255,210,120,.25);pointer-events:none}
+.masal-cerceve i{position:absolute;width:22px;height:22px;background:#E7B95A;-webkit-mask:var(--yildiz) center/contain no-repeat;mask:var(--yildiz) center/contain no-repeat;filter:drop-shadow(0 0 4px rgba(255,220,140,.8))}
+.masal-cerceve i:nth-child(1){left:-12px;top:-12px}.masal-cerceve i:nth-child(2){right:-12px;top:-12px}.masal-cerceve i:nth-child(3){left:-12px;bottom:-12px}.masal-cerceve i:nth-child(4){right:-12px;bottom:-12px}
+.masal-on .logo{position:relative;width:86%;height:auto;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35)) drop-shadow(0 0 10px rgba(255,220,150,.35))}
+.masal-on .kapak-urun{position:relative;font-size:min(5.2vw,21px);margin-top:-6%;animation:none}
+.masal-pencere{position:relative;width:58%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:4px solid #E7B95A;box-shadow:0 0 0 4px #4E0E1A,0 0 0 6px rgba(231,185,90,.6),0 0 22px rgba(255,210,120,.45);background:#FFF4DF}
+.masal-pencere img{width:100%;height:100%;object-fit:cover;object-position:50% 52%;display:block}
+.masal-arka{transform:rotateY(180deg);background:radial-gradient(circle at 20% 25%,#C9D8F0 0 8%,transparent 9%),radial-gradient(circle at 70% 60%,#D9C3EC 0 10%,transparent 11%),radial-gradient(circle at 35% 80%,#F2D7B5 0 9%,transparent 10%),radial-gradient(circle at 80% 15%,#F2D7B5 0 7%,transparent 8%),linear-gradient(135deg,#E8EEF9,#F3E9FA);box-shadow:inset 0 0 0 6px #6E1726,inset 0 0 0 8px #E7B95A}
+/* altın tozu */
+.masal-toz{position:absolute;width:6px;height:6px;border-radius:50%;background:#FFE29A;box-shadow:0 0 8px 2px rgba(255,214,120,.8);opacity:0;pointer-events:none;animation:tozUc linear infinite}
+@keyframes tozUc{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translateY(-38vh) translateX(var(--x)) scale(1.1)}}
+#masal.acildi .masal-toz{animation-duration:1.6s!important}
+@media (prefers-reduced-motion:reduce){.masal-kitap,.masal-kapak,.masal-ic::before{transition:none!important}.masal-toz{display:none}}
 .kapak-kitap{position:relative;width:min(70vw,260px);aspect-ratio:1.25;margin:4px 0 10px}
 .kapak-kitap img{position:absolute;top:0;width:52%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:5px solid #fff;box-shadow:0 6px 0 var(--kart-golge),0 10px 18px rgba(74,46,20,.18);background:var(--zemin2)}
 .kapak-kitap img:nth-child(1){left:2%;transform:rotate(-12deg) translateY(8%)}
@@ -223,10 +270,18 @@ img{-webkit-user-drag:none;user-select:none}
 .sayfa-no[hidden]{display:none}
 
 /* oyun: dinle → bul → söyle (10 Aralık 2026) */
-.oyun-dugme{width:64px;height:64px;flex:none;border-radius:50%;background:var(--turuncu);box-shadow:0 5px 0 #C9761E;display:grid;place-items:center}
-.oyun-dugme svg{width:34px;height:34px}
+/* 11 Aralık 2026, kullanıcı: "oyuna geçmek için yanıp sönen turuncu simge de altın renginde olup parlasın". Altın düğme; sırada iken
+   nabız + altın hale + üstünden geçen ışık şeridi. */
+.oyun-dugme{position:relative;overflow:hidden;width:64px;height:64px;flex:none;border-radius:50%;background:radial-gradient(circle at 34% 28%,#FFF6C4 0,#FFD84D 30%,#F2B705 62%,#C98A00 100%);box-shadow:inset 0 -4px 0 rgba(150,95,0,.35),inset 0 2px 0 rgba(255,255,255,.6),0 5px 0 #A06A00;display:grid;place-items:center}
+.oyun-dugme svg{width:34px;height:34px;filter:drop-shadow(0 1.5px 0 rgba(120,70,0,.6))}
+.oyun-dugme::after{content:'';position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg);opacity:0;pointer-events:none}
 .oyun-dugme[hidden]{display:none}
-.oyun-dugme.parla{animation:nabiz 1s infinite}
+.sayfa-ust .oyun-dugme{width:52px;height:52px}
+.sayfa-ust .oyun-dugme svg{width:28px;height:28px}
+.oyun-dugme.parla{animation:nabiz 1s infinite,altinHale 1.6s ease-in-out infinite}
+.oyun-dugme.parla::after{animation:isikGec 1.6s ease-in-out infinite}
+@keyframes altinHale{0%,100%{box-shadow:inset 0 -4px 0 rgba(150,95,0,.35),inset 0 2px 0 rgba(255,255,255,.6),0 5px 0 #A06A00,0 0 0 0 rgba(255,210,70,0)}50%{box-shadow:inset 0 -4px 0 rgba(150,95,0,.35),inset 0 2px 0 rgba(255,255,255,.6),0 5px 0 #A06A00,0 0 18px 6px rgba(255,210,70,.85)}}
+@keyframes isikGec{0%,35%{left:-60%;opacity:0}40%{opacity:1}75%,100%{left:130%;opacity:0}}
 .oyun-dugme.gel{animation:yildizGel .45s cubic-bezier(.3,1.6,.6,1)}
 .oyun-dugme.calar{background:var(--kart);box-shadow:0 5px 0 var(--kart-golge)}
 .oyun-dugme.calar svg{fill:var(--murekkep)}
@@ -320,16 +375,17 @@ const TEMA_RENK = ['#E8557A', '#4FA3E8', '#F29B38', '#3DB46D', '#9C6ADE', '#E8C3
 const REHBER_YAZI = {
   sayfa: { tr: 'Noktalara dokun, kelimeleri dinle.', en: 'Tap the dots and listen.' },
   cevir: { tr: 'Yeşil ok: sayfayı çevir.', en: 'Green arrow: turn the page.' },
-  oyun: { tr: 'Turuncu büyüteç: oyunu başlat.', en: 'Orange magnifier: start the game.' }
+  oyun: { tr: 'Altın büyüteç: oyunu başlat.', en: 'Golden magnifier: start the game.' }
 };
 // ---------- oyun (10 Aralık 2026) ----------
 // Kullanıcı: "bu uygulamamızda hem sesli sayfamız olacak hem de takip eden etkinlikte duyduğunu bul ve seçili olanı telaffuz et olacak".
-// Sayfanın 10 noktası dinlenince turuncu büyüteç düğmesi çıkar (oyun kendiliğinden başlamaz). Her turda: kelime söylenir → çocuk sahnede işaretine dokunur
+// Sayfanın 10 noktası dinlenince altın büyüteç düğmesi (11 Aralık 2026'ya kadar turuncu) çıkar (oyun kendiliğinden başlamaz). Her turda: kelime söylenir → çocuk sahnede işaretine dokunur
 // (yanlışta dokunduğu nesnenin adı söylenir, aranan yinelenir; ikinci yanlışta aranan işaret parlar) → bulunan nesne seçili kalır, BiscoMom mikrofonu uzatır,
 // çocuk adını söyler. Söyleyiş cihazda tanınır (Vosk, ortak/konusma-tanima.js; ses kaydedilmez, gönderilmez). Olmazsa yetişkin ses + Puck söyler, çocuk
 // tekrar eder (Bisco English Words konuşma durağının 2. bölümü gibi). Sonuç işarette kalır: yeşil kendi söyledi, sarı duyup tekrar etti, gri geçti.
 // "Şimdi konuşamam" düğmesi mikrofonu kapatır; oyun yalnızca bul olarak sürer. Kayıt cihazda: oyun[sayfa] = {t, n, kendi, yardim, bulIlk}.
-const OYUN_TUR = 5;                                          // bir oyunda kaç kelime (10 kelimeden rastgele, her oyunda başka)
+// 11 Aralık 2026, kullanıcı: "picturebook oyun modunda 10unu da sorsun" (önce 5). Sayfanın 10 kelimesinin hepsi, her oyunda başka sırayla.
+const OYUN_TUR = 10;                                         // bir oyunda kaç kelime (sayfadaki kelimelerden rastgele sırayla)
 const OVGU = ['great-job', 'well-done', 'you-got-it', 'super', 'awesome'];
 const KONUSMA_KOK = KOK + 'konusma/';
 let konusmasiz = false;                                      // "şimdi konuşamam" (bu oturumda)
@@ -348,6 +404,12 @@ const temaAdi = v => `${v.no}-${v.baslik}`;
 const bitenler = () => kayitOku().tamam || {};
 const bitenSayisi = () => Object.keys(bitenler()).length;
 const oyunlar = () => kayitOku().oyun || {};
+// 11 Aralık 2026, kullanıcı: "free picturebookta oyun olmayacak, uygulamayı paketlerken oyunu çıkaracağız ama Youtube videoları için gösteri modunda olacak".
+// Oyunsuz sürümde oyun düğmesi hiç çıkmaz; altın sticker sayfanın 10 kelimesi dinlenince gelir (kullanıcı: "Sayfa dinlenince"). Oyun kodu durur.
+// OYUNSUZ_SURUM paketlerken true yapılır; GitHub yayını şimdilik oyunlu. Denemek için ?oyunsuz. Gösteri modunda (?gosteri=1) oyun her zaman açık.
+const OYUNSUZ_SURUM = false;
+const OYUNSUZ = (OYUNSUZ_SURUM || ADRES.has('oyunsuz')) && !ADRES.has('gosteri');
+const stickerler = () => OYUNSUZ ? bitenler() : oyunlar();                     // sticker kazanılan sayfalar: oyunsuzda dinlenen, oyunluda oyunu biten
 const yazili = () => kayitOku().mod === 'yazili';
 const simgeYolu = no => `${KOK}simge/${no}.png`;
 const kucukYolu = v => v.kucuk ? `${KOK}kucuk/${v.kucuk}` : simgeYolu(v.no);
@@ -460,6 +522,70 @@ function ekranTemizle() {
 }
 function adresYaz(no) { try { history.replaceState(null, '', no ? `?sayfa=${no}` + (SESSIZ ? '&sessiz=1' : '') : location.pathname + (SESSIZ ? '?sessiz=1' : '')); } catch (e) { } }
 
+// ---------- masal kitabı açılışı (11 Aralık 2026; CSS #masal) ----------
+// Uygulama açılınca bir kez: kapalı kitap gelir, 2,4 sn sonra kendiliğinden (dokununca hemen) açılır; müzik kutusu çınlaması dokunuşla ya da ses izinliyse çalar.
+const tonMasalEski = () => ton([[784, 0, .6, 'sine', .07], [988, .1, .6, 'sine', .07], [1175, .2, .6, 'sine', .07], [1568, .3, .8, 'sine', .06], [1319, .48, .6, 'sine', .06], [1760, .6, 1.1, 'sine', .05], [2093, .78, 1.3, 'sine', .04]]);
+// 11 Aralık 2026: açılış müziği "Bir varmış bir yokmuş" (dinleme sayfası ÇALIŞMA BELGELERİ\Giriş müziği\dinleme.html; kullanıcı "Beğendim" işaretledi,
+// şimdiki müzik kutusu çınlaması tonMasalEski "Olmadı"). ~4,4 sn: kapak açılırken arp yükselir, yumuşak yaylılar üstünde celesta kısa bir ezgi, sonda ince çan.
+// Düzey dinleme sayfasındaki gibi 0,6 (eski çınlama 1 düzeyinde ölçülmüştü).
+function tonMasal() {
+  if (SESSIZ) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+    const c = AC, T = c.currentTime + .05, hz = m => 440 * Math.pow(2, (m - 69) / 12);
+    const cikis = c.createGain(); cikis.gain.value = 0.6; cikis.connect(c.destination);
+    const y = c.createGain(), kv = c.createConvolver(), n = Math.floor(c.sampleRate * 2.8), ir = c.createBuffer(2, n, c.sampleRate);
+    for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
+    kv.buffer = ir; const kg = c.createGain(); kg.gain.value = .35; y.connect(cikis); y.connect(kv); kv.connect(kg); kg.connect(cikis);
+    const TINI = { celesta: { k: [[1, 1, 1], [2, .35, .6], [3, .12, .3], [5, .04, .2]], son: d => Math.max(1.3, d * 2) },
+      can: { k: [[1, 1, 1], [2.76, .35, .5], [5.4, .15, .3], [8.9, .06, .2]], son: () => 2.6 } };
+    const nota = (m, t, d, tini, g) => { const TT = TINI[tini], son = TT.son(d), f = hz(m);
+      for (const [k, gg, s] of TT.k) { const o = c.createOscillator(), v = c.createGain(); o.type = 'sine'; o.frequency.value = f * k;
+        v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(0.2 * g * gg, t + 0.006); v.gain.exponentialRampToValueAtTime(0.0001, t + son * s);
+        o.connect(v); v.connect(y); o.start(t); o.stop(t + son * s + 0.05); } };
+    const arp = (m, t, g) => { for (const [k, gg, tip] of [[1, 1, 'triangle'], [2, .3, 'sine']]) { const o = c.createOscillator(), v = c.createGain(); o.type = tip; o.frequency.value = hz(m) * k;
+      v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(g * gg, t + 0.004); v.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+      o.connect(v); v.connect(y); o.start(t); o.stop(t + 1.5); } };
+    const ped = (notalar, t, d, g) => { const sz = c.createBiquadFilter(), v = c.createGain(); sz.type = 'lowpass'; sz.frequency.value = 1400;
+      v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(g, t + 0.5); v.gain.setValueAtTime(g, t + d); v.gain.exponentialRampToValueAtTime(0.0001, t + d + 1.2);
+      for (const m of notalar) for (const dt of [-6, 6]) { const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = hz(m); o.detune.value = dt; o.connect(sz); o.start(t); o.stop(t + d + 1.3); }
+      sz.connect(v); v.connect(y); };
+    [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96].forEach((m, i) => arp(m, T + i * .04, .05));
+    ped([48, 55, 64, 71], T + .1, 1.9, .025);
+    [[76, .7], [79, 1.0], [84, 1.3], [83, 1.6], [79, 1.9], [81, 2.2]].forEach(([m, t], i) => nota(m, T + t, i === 5 ? 1.2 : .35, 'celesta', .55));
+    ped([53, 60, 65, 69], T + 2.1, 1.6, .025);
+    nota(89, T + 2.25, 1, 'can', .12);
+    setTimeout(() => { try { cikis.disconnect(); } catch (e) { } }, 6000);
+  } catch (e) { }
+}
+const YILDIZ_MASKE = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1l2.6 8.4H23l-6.8 5 2.6 8.4L12 17.8 5.2 22.8l2.6-8.4L1 9.4h8.4z"/></svg>')}")`;
+let masalBitti = Promise.resolve(), masalBittiCoz = null;   // kapaktaki ilk açılış sorusu (okuma, ana dil) masal açılışı bitince gelir
+function masalAcilis() {
+  masalBitti = new Promise(r => { masalBittiCoz = r; });
+  const m = el('div'); m.id = 'masal'; m.style.setProperty('--yildiz', YILDIZ_MASKE);
+  const kitap = el('div', 'masal-kitap'); m.appendChild(kitap);
+  kitap.appendChild(el('div', 'masal-ic'));
+  const kapak = el('div', 'masal-kapak'); kitap.appendChild(kapak);
+  const on = el('div', 'masal-on', '<div class="masal-cerceve"><i></i><i></i><i></i><i></i></div>'); kapak.append(on, el('div', 'masal-arka'));
+  on.appendChild(resim(KOK + 'gorseller/logo.png', 'logo'));
+  on.appendChild(el('span', 'kapak-urun', 'Picture Book'));
+  // pencerede 21. sayfa (Fairy Tales: şato, kral ve kraliçe)
+  const v = sayfaBul(21) || sayfaBul(1); if (v) { const p = el('div', 'masal-pencere'); p.appendChild(resim(kucukYolu(v))); on.appendChild(p); }
+  for (let i = 0; i < 18; i++) {
+    const t = el('i', 'masal-toz');
+    t.style.cssText = `left:${8 + Math.random() * 84}%;top:${45 + Math.random() * 50}%;--x:${(Math.random() * 60 - 30).toFixed(0)}px;animation-duration:${(3 + Math.random() * 3).toFixed(2)}s;animation-delay:${(Math.random() * 3).toFixed(2)}s`;
+    m.appendChild(t);
+  }
+  document.body.appendChild(m);
+  let acildi = false;
+  const ac = () => {
+    if (acildi) return; acildi = true; tonMasal(); m.classList.add('acildi');
+    setTimeout(() => { m.classList.add('bitti'); setTimeout(() => { m.remove(); masalBittiCoz(); }, 750); }, azHareket() ? 200 : 2100);
+  };
+  m.addEventListener('click', ac);
+  setTimeout(ac, azHareket() ? 600 : 2400);
+}
+
 // ---------- kapak ----------
 function kapakAc() {
   const sahne = ekranTemizle(); adresYaz(0);
@@ -480,7 +606,7 @@ function kapakAc() {
   yukle.addEventListener('click', async () => { if (!PWA.istem) return; PWA.istem.prompt(); try { await PWA.istem.userChoice; } catch (e) { } PWA.istem = null; pwaCiz(); });
   const durum = el('div', 'veli-cip pwa-durum'); durum.hidden = true; veli.appendChild(durum);
   pwaCiz();
-  kok.appendChild(resim(KOK + 'gorseller/logo.png', 'logo'));
+  const marka = el('div', 'kapak-marka', '<span class="kapak-urun">Picture Book</span>'); marka.prepend(resim(KOK + 'gorseller/logo.png', 'logo')); kok.appendChild(marka);
   // kapak resmi: üç sayfanın küçük resmi yelpaze gibi
   const kitap = el('div', 'kapak-kitap'); kok.appendChild(kitap);
   for (const no of [5, 16, 1]) { const v = sayfaBul(no); if (v) kitap.appendChild(resim(kucukYolu(v))); }
@@ -498,7 +624,8 @@ function kapakAc() {
   ic.addEventListener('click', () => { ton([[1, 0, .01]]); icindekilerAc(); });
   const il = el('div', 'ilerleme', `${SVG.yildiz(true)}<span>${bitenSayisi()}</span><small>/${VERI.length}</small>`); kok.appendChild(il);
   // ilk açılış: okuma sorusu (veli için)
-  if (window.BiscoDil && !BiscoDil.secildi()) BiscoDil.okumaSor(() => ceviriYukle().then(kapakAc), false);
+  const buKapak = ekranNo;
+  masalBitti.then(() => { if (buKapak === ekranNo && window.BiscoDil && !BiscoDil.secildi()) BiscoDil.okumaSor(() => ceviriYukle().then(kapakAc), false); });
 }
 
 // ---------- içindekiler: 100 sayfanın küçük resmi; bitirilen sayfada yıldız ----------
@@ -521,7 +648,7 @@ function icindekilerAc() {
     const sg = el('span', 'ic-simge'); const si = resim(simgeYolu(v.no)); si.loading = 'lazy'; sg.appendChild(si); r.appendChild(sg);
     r.appendChild(el('span', 'ic-no', String(v.no)));
     if (biten[v.no]) { const y = el('span', 'ic-yildiz', SVG.yildiz(true)); r.appendChild(y); }
-    if (oyunlar()[v.no]) r.appendChild(altinSticker(v.no, 'kucuk'));               // tema bitti (oyun oynandı): küçük altın sticker
+    if (stickerler()[v.no]) r.appendChild(altinSticker(v.no, 'kucuk'));               // tema bitti (oyun oynandı): küçük altın sticker
     b.appendChild(r);
     if (yazili()) b.appendChild(el('span', 'ic-ad', v.baslik.replace(/[<>&]/g, '')));
     b.addEventListener('click', () => { ton([[1, 0, .01]]); sayfaAc(v.no); });
@@ -555,10 +682,10 @@ const defterSimge = () => el('div', 'altin-sticker', STICKER_ZEMIN + '<svg viewB
 // Kullanıcı: "bir de sticker defteri yapalım, her sticker kazanılınca oradaki yerine uçsun".
 // 100 yer, 10'arlı defter sayfaları. Boş yerde temanın soluk simgesi ve numarası; kazanılınca altın sticker. Sayfa oyunu bitince defter açılır,
 // sticker sayfanın köşesinden kendi yerine uçar, yapışır, defter kendiliğinden kapanır (dokununca hemen kapanır).
-const stickerSayisi = () => Object.keys(oyunlar()).filter(n => sayfaBul(+n)).length;
+const stickerSayisi = () => Object.keys(stickerler()).filter(n => sayfaBul(+n)).length;
 const defterEgim = no => ((no * 37) % 17 - 8) + 'deg';                          // her sticker biraz farklı eğik yapışır (her açılışta aynı)
 function defterIzgara(kap, bosBirak) {
-  const kazanilan = oyunlar(), yerler = {};
+  const kazanilan = stickerler(), yerler = {};
   for (let i = 0; i < VERI.length; i += 10) {
     const s = el('div', 'defter-sayfa'); kap.appendChild(s);
     s.append(el('i', 'spiral'), el('i', 'serit', '<i></i><i></i><i></i>'));            // 11 Aralık 2026: krem noktalı sayfa süsleri
@@ -733,6 +860,9 @@ function sayfaAc(no, yon) {
   if (yazili()) baslik.appendChild(el('span', '', temaAdi(v).replace(/[<>&]/g, '')));     // yazısız modda başlık yazısı yok
   ust.appendChild(baslik);
   const atla = el('button', 'konus-atla', SVG.sus + '<small>Şimdi konuşamam</small>'); atla.setAttribute('aria-label', 'Play without speaking'); atla.hidden = true; ust.appendChild(atla);
+  // oyun düğmesi (altın büyüteç): üst şeritte, hoparlörün solunda (11 Aralık 2026'ya kadar alt şeritteydi; yerinde yardım eli vardı).
+  // Sayfa dinlenince çıkar; oyun sürerken ■ (durdur). BiscoMom mikrofonla yalnızca oyunun söyle anında alt şeritte görünür.
+  const oyunDugme = el('button', 'oyun-dugme', SVG.oyun); oyunDugme.setAttribute('aria-label', 'Play the game'); oyunDugme.hidden = OYUNSUZ || !bitenler()[no]; ust.appendChild(oyunDugme);
   const hepsi = el('button', 'hoparlor kucuk', SVG.ileri); hepsi.setAttribute('aria-label', 'Play all'); ust.appendChild(hepsi);
   const sayac = el('div', 'sayfa-sayac'); kelimeler.forEach(() => sayac.appendChild(el('i'))); kok.appendChild(sayac);
   const sayacCiz = siniflar => { sayac.innerHTML = ''; siniflar.forEach(s => sayac.appendChild(el('i', s || ''))); };
@@ -742,11 +872,9 @@ function sayfaAc(no, yon) {
   const onceki = el('button', 'cevir', SVG.sol); onceki.setAttribute('aria-label', 'Previous page'); onceki.disabled = no <= 1;
   const sonraki = el('button', 'cevir sonraki', SVG.sag); sonraki.setAttribute('aria-label', 'Next page'); sonraki.disabled = no >= VERI.length;
   const noEl = el('div', 'sayfa-no');
-  // oyun düğmesi (turuncu büyüteç): sayfa dinlenince çıkar; oyun sürerken ■ (durdur). BiscoMom mikrofonla yalnızca oyunun söyle anında görünür.
-  const oyunDugme = el('button', 'oyun-dugme', SVG.oyun); oyunDugme.setAttribute('aria-label', 'Play the game'); oyunDugme.hidden = !bitenler()[no];
   const mom = el('div', 'konus-mom', '<img alt="" draggable="false"><div class="dalga"><i></i><i></i><i></i><b></b></div>'); mom.hidden = true;
   mom.querySelector('img').src = encodeURI(KOK + 'gorseller/biscomom-mikrofon.png');
-  alt.append(onceki, oyunDugme, mom, noEl, sonraki);
+  alt.append(onceki, mom, noEl, sonraki);
   const noCiz = yeni => {
     noEl.innerHTML = `${bitenler()[no] ? SVG.yildiz(true) : ''}${oyunlar()[no] ? SVG.rozet : ''}<span>${no}</span><small>/${VERI.length}</small>`;
     if (yeni) { const s = noEl.querySelector(yeni === 'oyun' ? '.rozet' : 'svg'); if (s) s.classList.add('yildiz-yeni'); }
@@ -761,6 +889,16 @@ function sayfaAc(no, yon) {
     if (dinlenen.size === kelimeler.length) {
       const k = kayitOku(); k.tamam = k.tamam || {}; const ilk = !k.tamam[no];
       if (ilk) { k.tamam[no] = new Date().toLocaleDateString('sv'); kayitYaz(k); noCiz(true); tonBitis(); }
+      // oyunsuz sürüm (11 Aralık 2026, kullanıcı: "Sayfa dinlenince"): sayfa ilk kez dinlenince altın sticker soyulur, köşeye yapışır, defterdeki yerine uçar
+      if (OYUNSUZ) {
+        const c = kagit.querySelector('.sahne-cerceve');
+        if (ilk && c && !c.querySelector('.altin-sticker')) {
+          const [x, y] = merkez(c); kivilcim(x, y, 30);
+          stickerSoy(c, no).then(s => { setTimeout(() => { if (buEkran === ekranNo && s.isConnected) defteraUc(no, s); }, 500); });
+        }
+        if (!sonraki.disabled) sonraki.classList.add('parla');
+        return;
+      }
       // sayfa dinlendi: oyun düğmesi çıkar ve (oyun bu sayfada oynanmadıysa) parlar; oynandıysa sonraki ok parlar
       if (oyunDugme.hidden) { oyunDugme.hidden = false; oyunDugme.classList.add('gel'); }
       if (!oyunlar()[no]) { oyunDugme.classList.add('parla'); if (ilk) setTimeout(() => { const [x, y] = merkez(oyunDugme); kivilcim(x, y, 24); }, 60); }
@@ -778,7 +916,7 @@ function sayfaAc(no, yon) {
     // sahne: Bisco English Words'ün sesli sayfasıyla aynı kod (icerik/ortak/sahne-sayfa.js; 10 Aralık 2026): noktalar, işaret yerleri, büyüteçler,
     // ekrana sığdırma; okuyan çocukta yalnızca dokunulan noktada kelime (ve ana dili)
     etiketler = BiscoSahne.kur(kagit, sh, kelimeler, { kok: KOK + 'sayfalar/', yazili: yazili(), ceviriEkle, dokun });
-    if (oyunlar()[no]) { const c = kagit.querySelector('.sahne-cerceve'); if (c) c.appendChild(altinSticker(no)); }   // tema bitti: altın sticker
+    if (stickerler()[no]) { const c = kagit.querySelector('.sahne-cerceve'); if (c) c.appendChild(altinSticker(no)); }   // tema bitti: altın sticker (oyunsuzda sayfa dinlendi)
   } else {
     // sahnesi olmayan sayfa (şimdilik yok): kelime simgeleri yerine sayfa simgesiyle sade ızgara
     const izgara = el('div', 'sayfa-izgara'); kagit.appendChild(izgara);
@@ -815,7 +953,7 @@ function sayfaAc(no, yon) {
     window.BiscoKonus && BiscoKonus.kapat(); sesDur(); window.BiscoRehber && BiscoRehber.iptal();
     const c = cer(); if (c) c.classList.remove('oyun-modu', 'ipuclu', 'secimli');
     etiketler.forEach((t, i) => { t.classList.remove('secili', 'oyun-ipucu', 'yanlis', 'caliyor'); if (!tam) t.classList.remove(...SONUC); if (dinlenen.has(i)) t.classList.add('dinlendi'); });
-    hepsi.innerHTML = SVG.ileri; hepsi.setAttribute('aria-label', 'Play all'); hepsi.classList.remove('calar');
+    hepsi.innerHTML = SVG.ileri; hepsi.setAttribute('aria-label', 'Play all'); hepsi.classList.remove('calar', 'dalgali');
     oyunDugme.innerHTML = SVG.oyun; oyunDugme.classList.remove('calar'); oyunDugme.setAttribute('aria-label', 'Play the game');
     mom.hidden = true; mom.classList.remove('uzat', 'bekliyor'); atla.hidden = true; noEl.hidden = false;
     dinleSayaci();
@@ -850,7 +988,7 @@ function sayfaAc(no, yon) {
     if (!konusmasiz && window.BiscoKonus) { modelP = BiscoKonus.modelYukle(KONUSMA_KOK); mikVar = await BiscoKonus.ac(8000); if (!canli()) return; }
     const sozler = window.BiscoKonus ? kelimeler.map(BiscoKonus.soz) : [];
     if (window.BiscoRehber && BiscoRehber.yonerge) { await BiscoRehber.yonerge('rehber-tur1'); if (!canli()) return; }   // "Listen and tap the right picture." (cihazda bir kez)
-    let bulIlk = 0, kendi = 0, yardim = 0, sirayaSoz = true;
+    let bulIlk = 0, kendi = 0, yardim = 0, sirayaSoz = true, dalgaNo = 0;
     for (let r = 0; r < sira.length; r++) {
       if (!canli()) return;
       const h = sira[r], w = kelimeler[h], e = etiketler[h];
@@ -858,7 +996,11 @@ function sayfaAc(no, yon) {
       // 1) bul: kelime söylenir, çocuk işaretine dokunur
       const hata = await new Promise(res => {
         bekleyen = res; let say = 0, kilit = false;
-        const sor = () => cal(kelimeSesi(w, 'Heart') || kelimeSesi(w, 'Puck'));
+        // aranan kelime çalarken hoparlörde ses dalgaları (tekrar dinlemek için oraya basılacağı anlaşılsın); dalgaNo bütün turlarda ortak
+        const sor = async () => {
+          const n = ++dalgaNo; hepsi.classList.add('dalgali');
+          try { await cal(kelimeSesi(w, 'Heart') || kelimeSesi(w, 'Puck')); } finally { if (n === dalgaNo) hepsi.classList.remove('dalgali'); }
+        };
         oyun.tekrar = sor;
         oyun.dokun = async (t, tw, i) => {
           if (kilit || !canli()) return;
@@ -958,7 +1100,8 @@ function sayfaAc(no, yon) {
     const oyunSirada = () => !oyunDugme.hidden && !oyunlar()[no] && !oyun;
     const kalanAdim = [{ hedef: () => hdf(dinlenmemis()[0]) || (oyunSirada() ? oyunDugme : sonraki.disabled ? null : sonraki),
       get yazi() { return dinlenmemis().length ? REHBER_YAZI.sayfa : oyunSirada() ? REHBER_YAZI.oyun : REHBER_YAZI.cevir; } }];
-    ust.insertBefore(BiscoRehber.dugme('ikon-dugme', () => BiscoRehber.goster(dinlenen.size ? kalanAdim : adim)), hepsi);
+    // yardım (el) düğmesi kaldırıldı (11 Aralık 2026, kullanıcı: "picturebook zaten basit olduğu için orada yardım eline gerek yok, onun olduğu konuma
+    // oyun butonu taşıyalım"); yeri oyun düğmesinin. İlk gösterim ve beklemede el yine kendiliğinden çıkar.
     const k = BiscoRehber.karar(no, 'sayfa', true);
     if (k) (async () => {
       await bekle(1800); if (buEkran !== ekranNo) return;
@@ -1003,7 +1146,7 @@ if (!VERI.length || !window.KITAP_SES) {
   $('#sahne').innerHTML = '<p class="uyari">Kitabın içeriği bulunamadı.<br>Önce <b>kopyala.ps1</b> çalıştırılmalı (icerik\\ klasörünü üretir).</p>';
 } else {
   // ana dilin çeviri dosyası yüklenmeden sayfa çizilirse etiketlerde çeviri çıkmaz; önce yüklenir (Türkçe veride hazır)
-  ceviriYukle().then(() => { if (ADRES.has('sayfa')) sayfaAc(+ADRES.get('sayfa')); else kapakAc(); });
+  ceviriYukle().then(() => { if (ADRES.has('sayfa')) sayfaAc(+ADRES.get('sayfa')); else { if (!ADRES.has('gosteri')) masalAcilis(); kapakAc(); } });
 }
 </script>
 </body>
