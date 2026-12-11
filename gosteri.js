@@ -37,16 +37,29 @@
     removeItem: k => { bellek.delete(String(k)); }, clear: () => bellek.clear(), key: i => [...bellek.keys()][i] ?? null, get length() { return bellek.size; }
   };
   try { Object.defineProperty(window, 'localStorage', { configurable: true, get: () => sahte }); } catch (e) { }
-  sahte.setItem('bisco-kitap', JSON.stringify({ mod, anaDil: ayar.dil, rehber: 'kapali', rehberYazi: false, sonSayfa: ayar.sayfa, tamam: {}, oyun: {} }));
+  // 11 Aralık 2026, kullanıcı: "ikinci oyunun sonunda sticker yerleşirken öncekilerin tamamlanmış görünmesi gerek". Videolar sırayla izlenen bir dizi:
+  // sayfa N'nin videosunda 1..N-1 bitmiş sayılır (oyunsuzda dinlenmiş, oyunluda oyunu da bitmiş), defterde stickerları yerinde durur.
+  const onceki = {}, oncekiOyun = {}, gun = new Date().toLocaleDateString('sv');
+  for (let n = 1; n < ayar.sayfa; n++) { onceki[n] = gun; if (!ayar.oyunsuz) oncekiOyun[n] = { t: gun }; }
+  sahte.setItem('bisco-kitap', JSON.stringify({ mod, anaDil: ayar.dil, rehber: 'kapali', rehberYazi: false, sonSayfa: ayar.sayfa, tamam: onceki, oyun: oncekiOyun }));
   try { if (navigator.serviceWorker) navigator.serviceWorker.register = () => new Promise(() => { }); } catch (e) { }   // kayıt sırasında 48 MB inmesin
   { const s = document.createElement('style'); s.textContent = '.konus-atla{display:none!important}'; document.head.appendChild(s); }   // "Şimdi konuşamam" videoda görünmez
   // 11 Aralık 2026, kullanıcı: "gösteri modunu izleyenler ortada üstte Bisco English logomuzu görsün. çıkan ürünlere onu ekleyelim".
   // Logo gösterinin kendisinde: hangi stüdyoyla (Gösteri, Shorts) kaydedilirse kaydedilsin videoda görünür. Dokunmayı engellemez, parmağın altında kalır.
   {
     const s = document.createElement('style');
-    s.textContent = '#gosteri-logo{position:fixed;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(-50%);width:min(22vw,86px);height:auto;z-index:45990;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}';
+    s.textContent = '#gosteri-logo{position:fixed;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(-50%);width:min(22vw,86px);height:auto;z-index:45990;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}'
+      + '#gosteri-logo.kosede{transform:none;width:58px}';
     document.head.appendChild(s);
-    const logoKoy = () => { if (document.getElementById('gosteri-logo')) return; const i = document.createElement('img'); i.id = 'gosteri-logo'; i.alt = ''; i.draggable = false; i.src = 'icerik/gorseller/logo.png'; document.body.appendChild(i); };
+    const logoKoy = () => { if (document.getElementById('gosteri-logo')) return; const i = document.createElement('img'); i.id = 'gosteri-logo'; i.alt = ''; i.draggable = false; i.src = 'icerik/gorseller/logo.png'; document.body.appendChild(i); logoYerlestir(); setInterval(logoYerlestir, 250); };
+    // 11 Aralık 2026, kullanıcı: "logo için yer buldum, sol üstteki 4 renkli noktanın hemen altı". Sol üstteki (All pages) düğmesinin hemen altına;
+    // o düğme yoksa (kapak, oyun ekranı) üstte ortada. Words'te aynı kod: BISCO ENGLISH WORDS\ortak\gosteri.js.
+    function logoYerlestir() {
+      const lg = document.getElementById('gosteri-logo'); if (!lg) return;
+      const d = [...document.querySelectorAll('.sayfa-ust .ikon-dugme')].find(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.left < 80 && b.top >= 0 && b.top < 120; });
+      if (d) { const b = d.getBoundingClientRect(); lg.classList.add('kosede'); lg.style.left = Math.round(b.left + b.width / 2 - 29) + 'px'; lg.style.top = Math.round(b.bottom + 3) + 'px'; }
+      else { lg.classList.remove('kosede'); lg.style.left = ''; lg.style.top = ''; }
+    }
     if (document.body) logoKoy(); else addEventListener('DOMContentLoaded', logoKoy);
   }
 
@@ -69,9 +82,9 @@
 .g-abone.abone .g-abone-dugme{background:#8C8C8C;box-shadow:0 4px 0 #626262,0 8px 18px rgba(0,0,0,.22)}
 .g-abone.abone svg{animation:gAboneZil .5s ease-in-out 3}
 @keyframes gAboneZil{0%,100%{transform:rotate(0)}25%{transform:rotate(20deg)}75%{transform:rotate(-20deg)}}
-.g-abone-el{position:absolute;left:50%;top:50%;width:48px;height:72px;transform:translate(70px,60px);opacity:0;transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .25s;filter:drop-shadow(0 5px 4px rgba(0,0,0,.35))}
-.g-abone.yaklas .g-abone-el{transform:translate(-8px,-4px);opacity:1}
-.g-abone.bas .g-abone-el{transform:translate(-8px,-4px) scale(.86)}`;
+.g-abone-el{position:absolute;left:50%;top:50%;width:34px;height:50px;transform:translate(70px,60px);opacity:0;transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .25s;filter:drop-shadow(0 5px 4px rgba(0,0,0,.35))}
+.g-abone.yaklas .g-abone-el{transform:translate(-6px,-3px);opacity:1}
+.g-abone.bas .g-abone-el{transform:translate(-6px,-3px) scale(.86)}`;   /* eldiven %70 boy, tam görünür (11 Aralık 2026, kullanıcı: "elin küçük olması iyi oldu ama saydam olmasına gerek yok") */
       document.head.appendChild(s);
     }
     const k = document.createElement('div'); k.className = 'g-abone';
@@ -116,13 +129,16 @@
   };
 
   // ---- 3) parmak: rehberin eldiveni; gider, basar, halka çıkar, sonra öğeye tıklanır (Words gösterisiyle aynı) ----
-  const UC = { x: 20, y: 3 };
+  // 11 Aralık 2026, kullanıcı: "elden dolayı bazı yazıların görünmediğini farkettim, eli hem biraz daha saydam, daha küçük yapıp deneyelim"
+  // eski: 64×96 px, görünürlük .95 → yeni: %70 boy, .6 görünürlük (uç noktası orantılı küçülür)
+  const EL_OLCEK = 0.7, EL_SAYDAM = 0.6;
+  const UC = { x: Math.round(20 * EL_OLCEK), y: Math.round(3 * EL_OLCEK) };
   let parmak = null;
   function parmakKur() {
     if (parmak) return;
     const s = document.createElement('style');
-    s.textContent = `#gosteri-parmak{position:fixed;left:0;top:0;width:64px;height:96px;z-index:46000;pointer-events:none;transition:transform .6s cubic-bezier(.4,0,.2,1),opacity .3s;filter:drop-shadow(0 6px 5px rgba(0,0,0,.35));opacity:0}
-#gosteri-parmak img{display:block;width:100%;height:100%;transform-origin:20px 3px;transition:transform .14s}
+    s.textContent = `#gosteri-parmak{position:fixed;left:0;top:0;width:${Math.round(64 * EL_OLCEK)}px;height:${Math.round(96 * EL_OLCEK)}px;z-index:46000;pointer-events:none;transition:transform .6s cubic-bezier(.4,0,.2,1),opacity .3s;filter:drop-shadow(0 6px 5px rgba(0,0,0,.35));opacity:0}
+#gosteri-parmak img{display:block;width:100%;height:100%;transform-origin:${UC.x}px ${UC.y}px;transition:transform .14s}
 #gosteri-parmak.bas img{transform:scale(.86)}
 .gosteri-halka{position:fixed;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:4px solid #FFD23F;z-index:45999;pointer-events:none;animation:gosteriHalka .6s ease-out forwards}
 @keyframes gosteriHalka{from{transform:scale(.3);opacity:1}to{transform:scale(1.5);opacity:0}}`;
@@ -136,7 +152,7 @@
     const c = getComputedStyle(e); return c.visibility !== 'hidden' && c.display !== 'none'; };
   async function dokun(e, sonra) {
     if (!gorunur(e)) return false;
-    parmakKur(); parmak.style.opacity = '.95';
+    parmakKur(); parmak.style.opacity = String(EL_SAYDAM);
     const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
     parmak.style.transform = `translate(${x - UC.x}px,${y - UC.y}px)`;
     await w(620); if (!e.isConnected) return false;
@@ -174,8 +190,8 @@
     // 4d) son temanın "You did it!", yıldız ve rozeti; birkaç saniye sonra video biter
     await w(2000);
     if (parmak) parmak.style.opacity = '0';
-    await abone();                                                            // bitişte abone ol animasyonu, sonra video biter
-    await w(300); ilet('bitti', { sn: sn(), sayfa: ayar.sayfa, son });
+    // bitişteki abone animasyonu kaldırıldı (11 Aralık 2026): abone çağrısı 8. saniyede ve sona eklenen indirme outro'sunda var
+    await w(500); ilet('bitti', { sn: sn(), sayfa: ayar.sayfa, son });
   }
   async function sayfaOyna() {
     // 4a) sesli sayfa: 10 nokta, resimde yukarıdan aşağı (çocuk gibi: aynı sırada değil, satır satır). Her dokunuşta önce yetişkin, sonra Puck söyler.
