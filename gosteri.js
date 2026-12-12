@@ -269,9 +269,30 @@
   const baslat = () => surucu().catch(e => { window.__gosteriHata = String(e && e.stack || e); ilet('takildi', { yer: 'hata: ' + (e && e.message || e) }); });
   // bekle=1 (Shorts stüdyosu, 11 Aralık 2026; kullanıcı: "intro son karesi çok fazla kalıyor ekranda, takılma gibi görünüyor"): sayfa yüklenince 'hazir' iletilir,
   // sürücü stüdyonun {bisco:'gosteri-basla'} iletisini bekler. Stüdyo kaydı sayfa hazırken başlatır; intro sonradan, kayıttan bağımsız eklenir.
+  // 12 Aralık 2026 (Shorts deneme kaydı): sticker defteri açılırken 200–470 ms kare kaybı ölçüldü (defter kurulurken kapağın 5 karakter resmi
+  // ve tema simgeleri o anda yükleniyor, kayıt kodlaması da aynı anda çalışıyor). Isınma: resimler önceden indirilip çözülür, defter ve kapak
+  // bir kez görünmeden kurulup kaldırılır; böylece videoda defter açılırken her şey bellekte hazırdır.
+  const isinma = async () => {
+    const tut = window.__gosteriIsinma = [];
+    const yollar = ['biscograndpa', 'biscograndma', 'biscocousin', 'biscoaunt', 'biscouncle'].map(a => 'icerik/gorseller/karakterler/' + a + '.png');
+    const adet = (typeof VERI !== 'undefined' && VERI.length) || 100;
+    for (let n = 1; n <= adet; n++) yollar.push(typeof simgeYolu === 'function' ? simgeYolu(n) : 'icerik/simge/' + n + '.png');
+    const coz = src => { const i = new Image(); i.src = encodeURI(src); tut.push(i); return i.decode().catch(() => { }); };
+    await Promise.race([Promise.all(yollar.map(coz)), new Promise(r => setTimeout(r, 6000))]);
+    try {
+      if (typeof defterIzgara === 'function' && typeof defterKapagi === 'function') {
+        const kat = document.createElement('div'); kat.className = 'defter-kat'; kat.style.cssText = 'visibility:hidden;animation:none;pointer-events:none';
+        const kutu = document.createElement('div'); kutu.className = 'defter-kutu'; kat.appendChild(kutu); defterIzgara(kutu);
+        const kp = defterKapagi(); kp.style.visibility = 'hidden';
+        document.body.append(kat, kp);
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); await new Promise(r => setTimeout(r, 150));
+        kat.remove(); kp.remove();
+      }
+    } catch (e) { }
+  };
   if (A.has('bekle')) {
     let basladi = false;
     addEventListener('message', e => { if (!basladi && e.data && e.data.bisco === 'gosteri-basla') { basladi = true; baslat(); } });
-    addEventListener('load', () => setTimeout(() => ilet('hazir'), 300));
-  } else addEventListener('load', () => setTimeout(baslat, 300));
+    addEventListener('load', () => setTimeout(() => isinma().then(() => ilet('hazir')), 300));
+  } else addEventListener('load', () => setTimeout(() => isinma().then(baslat), 300));
 })();
