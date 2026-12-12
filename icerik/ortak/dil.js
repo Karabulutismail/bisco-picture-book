@@ -80,7 +80,7 @@ window.BiscoDil = (function () {
 .bd-not{text-align:center;font-size:12.5px;opacity:.7;margin:14px 4px 0}
 .bd-baslik b{text-align:center;line-height:1.2}
 .bd-kutu{overflow-y:auto;-webkit-overflow-scrolling:touch}
-.bd-liste{overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:2px 2px 6px;-webkit-overflow-scrolling:touch}
+.bd-liste{overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;align-content:start;gap:8px;padding:2px 2px 6px;-webkit-overflow-scrolling:touch}
 .bd-dil{border:3px solid transparent;border-radius:16px;background:#fff;box-shadow:0 4px 0 #E8C98F;padding:12px 8px;font:inherit;font-size:17px;color:inherit;cursor:pointer;min-height:52px}
 .bd-dil.secili{border-color:#3FBF2A;background:#F0FFE9}
 .bd-dil small{display:block;font-size:11px;opacity:.6;margin-top:2px}
