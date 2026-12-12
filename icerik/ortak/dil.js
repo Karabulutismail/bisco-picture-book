@@ -21,6 +21,7 @@ window.BiscoDil = (function () {
   // Başka bir dil eklenecekse çevirisi denetlenmiş dosya ceviriler/<kod>.js olarak konur (window.CEVIRI[kod] = {ses anahtarı: çeviri}) ve kodu buraya yazılır.
   const CEVIRILI = ['tr', 'de', 'fr', 'es', 'pt', 'it', 'nl', 'pl', 'ru', 'uk', 'az', 'kk', 'uz', 'ar', 'fa', 'ur', 'hi', 'bn', 'id', 'ms', 'vi', 'th', 'zh', 'ja', 'ko'];
   // 29 Kasım 2026: 24 dilin çevirisi Claude taslağı (ceviriler\kaynak\ceviri-yap.ps1); ana dili konuşan biri denetleyince buradan çıkarılır.
+  // 12 Aralık 2026'dan beri dil listesinde "taslak" etiketi gösterilmiyor (kullanıcının kararı); liste yalnızca kayıt için.
   const TASLAK = new Set(['de', 'fr', 'es', 'pt', 'it', 'nl', 'pl', 'ru', 'uk', 'az', 'kk', 'uz', 'ar', 'fa', 'ur', 'hi', 'bn', 'id', 'ms', 'vi', 'th', 'zh', 'ja', 'ko']);
   const ceviriVar = kod => CEVIRILI.includes(kod);
   // kelimenin ana dildeki karşılığı; yoksa null. English seçilmişse çeviri gösterilmez.
@@ -135,7 +136,8 @@ window.BiscoDil = (function () {
     DILLER.filter(([kod]) => kod !== 'en').forEach(([kod, isim]) => {
       const b = document.createElement('button'); b.className = 'bd-dil' + (kod === simdiki ? ' secili' : '') + (ceviriVar(kod) || kod === 'en' ? '' : ' yok'); b.lang = kod;
       b.textContent = isim; const not = document.createElement('small'); not.lang = arayuzDili(); not.dir = yaziYonu();
-      not.textContent = yazi(kod === 'en' ? 'ceviriYok' : TASLAK.has(kod) ? 'taslakCeviri' : ceviriVar(kod) ? 'ceviriHazir' : 'yakinda'); b.appendChild(not);
+      // 12 Aralık 2026, kullanıcı: "taslak çevirilerin etiketini kaldır". Taslak diller de "✓ çeviri hazır" görünür; hangilerinin denetlenmediği TASLAK'ta kayıtlı kalır.
+      not.textContent = yazi(kod === 'en' ? 'ceviriYok' : ceviriVar(kod) ? 'ceviriHazir' : 'yakinda'); b.appendChild(not);
       if (SAG_SOL.has(kod)) b.dir = 'rtl';
       b.addEventListener('click', () => { const kay = oku(); kay.anaDil = kod; yaz(kay); o.remove(); cb && cb(kod); });
       liste.appendChild(b);
