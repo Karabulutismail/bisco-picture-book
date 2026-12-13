@@ -54,6 +54,8 @@ window.BiscoDil = (function () {
     if (degerler) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in degerler ? degerler[k] : m));
     return s;
   }
+  // belirli bir dilin yazısı (dil seçicide her dilin kendi notu); o dilde yoksa İngilizcesi
+  const yaziDilde = (anahtar, kod) => { const A = window.BISCO_ARAYUZ || {}; return (A[kod] && A[kod][anahtar]) || (A.en && A.en[anahtar]) || ''; };
   const sayiYazi = n => (yazi('sayilar').split('|')[n - 1]) || String(n);
   const yaziYonu = () => (SAG_SOL.has(arayuzDili()) ? 'rtl' : 'ltr');
   // stiller bir kez eklenir
@@ -135,9 +137,10 @@ window.BiscoDil = (function () {
     // DILLER'de kalır (ad() ve eski kayıtlar için); seçicide 25 dil görünür.
     DILLER.filter(([kod]) => kod !== 'en').forEach(([kod, isim]) => {
       const b = document.createElement('button'); b.className = 'bd-dil' + (kod === simdiki ? ' secili' : '') + (ceviriVar(kod) || kod === 'en' ? '' : ' yok'); b.lang = kod;
-      b.textContent = isim; const not = document.createElement('small'); not.lang = arayuzDili(); not.dir = yaziYonu();
+      // 13 Aralık 2026, kullanıcı: "dil seçiminde her dilin altındaki küçük açıklama o dilde olsun" (önceden arayüz dilindeydi)
+      b.textContent = isim; const not = document.createElement('small'); not.lang = kod; not.dir = SAG_SOL.has(kod) ? 'rtl' : 'ltr';
       // 12 Aralık 2026, kullanıcı: "taslak çevirilerin etiketini kaldır". Taslak diller de "✓ çeviri hazır" görünür; hangilerinin denetlenmediği TASLAK'ta kayıtlı kalır.
-      not.textContent = yazi(kod === 'en' ? 'ceviriYok' : ceviriVar(kod) ? 'ceviriHazir' : 'yakinda'); b.appendChild(not);
+      not.textContent = yaziDilde(kod === 'en' ? 'ceviriYok' : ceviriVar(kod) ? 'ceviriHazir' : 'yakinda', kod); b.appendChild(not);
       if (SAG_SOL.has(kod)) b.dir = 'rtl';
       b.addEventListener('click', () => { const kay = oku(); kay.anaDil = kod; yaz(kay); o.remove(); cb && cb(kod); });
       liste.appendChild(b);
