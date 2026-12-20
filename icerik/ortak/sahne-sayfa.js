@@ -93,7 +93,8 @@
         isaret.style.left = (50 + (n[2] - yer[0]) / cEn * 100) + '%'; isaret.style.top = (50 + (n[3] - yer[1]) * oranAl() / cBoy * 100) + '%';
       });
       // yazılı modda kelime, yalnızca dokunulan ya da okunan noktada görünür (hepsi birden üst üste biniyordu); çeviri hep görünür (soru değil)
-      if (ayar.yazili) { const ny = el('span', 'nokta-yazi'); ny.textContent = w.en; if (ayar.ceviriEkle) ayar.ceviriEkle(ny, w); e.appendChild(ny); }
+      // 20 Aralık 2026 (okuma desteği): İngilizce yazı ayrı span.oku içinde (data-oku); Words'te söylenirken soldan sağa boyanır, çeviri boyanmaz
+      if (ayar.yazili) { const ny = el('span', 'nokta-yazi'), oy = el('span', 'oku'); oy.textContent = w.en; oy.dataset.oku = w.s; ny.appendChild(oy); if (ayar.ceviriEkle) ayar.ceviriEkle(ny, w); e.appendChild(ny); }
       cerceve.appendChild(e);
       e.addEventListener('click', () => (kagit._bul || ayar.dokun)(e, w, i));   // "Bul ve dokun" sürerken dokunuşu oyun alır
       return e;
