@@ -30,10 +30,12 @@ window.BiscoDil = (function () {
     if (kod === 'tr') return w.tr || null;
     const C = window.CEVIRI && window.CEVIRI[kod]; return (C && C[w.s]) || null;
   }
-  // seçilen dilin çeviri dosyası gerekiyorsa yüklenir (Türkçe veride hazır)
+  // çeviri dosyası daha yüklenmemişse true (Türkçe veride hazır, İngilizcede çeviri yok)
+  function ceviriGerek(kod) { kod = kod || oku().anaDil; return !(!kod || kod === 'tr' || kod === 'en' || !ceviriVar(kod) || (window.CEVIRI && window.CEVIRI[kod])); }
+  // seçilen dilin çeviri dosyası gerekiyorsa yüklenir
   function ceviriYukle(kod, kok) {
     return new Promise(res => {
-      kod = kod || oku().anaDil; if (!kod || kod === 'tr' || kod === 'en' || !ceviriVar(kod) || (window.CEVIRI && window.CEVIRI[kod])) return res();
+      kod = kod || oku().anaDil; if (!ceviriGerek(kod)) return res();
       const s = document.createElement('script'); s.src = (kok || '../') + 'ceviriler/' + kod + '.js'; s.onload = s.onerror = () => res(); document.head.appendChild(s);
     });
   }
@@ -42,10 +44,11 @@ window.BiscoDil = (function () {
   const ad = kod => (DILLER.find(d => d[0] === kod) || [kod, kod])[1];
   // veli için küçük arayüz yazıları (3 Aralık 2026, kullanıcı: "almancayı seçtim ama küçük yazı ile gelen açıklamalar hala türkçe"): ortak/arayuz-yazilari.js.
   // Dil: seçilen ana dil; seçilmemişse cihazın dili (listedeyse); o da yoksa İngilizce.
+  const cihazDili = () => String(navigator.language || '').toLowerCase().split('-')[0];
   function arayuzDili() {
     const A = window.BISCO_ARAYUZ || {}, d = oku().anaDil;
     if (d && A[d]) return d;
-    const n = String(navigator.language || '').toLowerCase().split('-')[0];
+    const n = cihazDili();
     return A[n] ? n : A.en ? 'en' : 'tr';
   }
   function yazi(anahtar, degerler) {
@@ -89,6 +92,9 @@ window.BiscoDil = (function () {
 .bd-dil small{display:block;font-size:11px;opacity:.6;margin-top:2px}
 .bd-dil.yok{opacity:.8}
 .bd-dil:active{transform:translateY(3px);box-shadow:0 1px 0 #E8C98F}
+.bd-yok{margin-top:10px;border:3px solid transparent;border-radius:16px;background:#F3E3C3;padding:9px 10px;font:inherit;font-size:15px;color:inherit;cursor:pointer;flex:none}
+.bd-yok.secili{border-color:#3FBF2A;background:#F0FFE9}
+.bd-yok small{display:block;font-size:12px;opacity:.7;margin-top:1px}
 .bd-kapat{margin-top:12px;align-self:center;border:0;background:none;color:#5B2F1C;opacity:.6;font:inherit;font-size:14px;cursor:pointer;padding:6px 12px}`;
     document.head.appendChild(s);
   }
@@ -130,22 +136,29 @@ window.BiscoDil = (function () {
   // Ana dil seçimi. cb(dilKodu)
   function dilSec(cb, kapatilabilir) {
     const { o, k } = kutu(), simdiki = oku().anaDil;
-    k.innerHTML = `<div class="bd-baslik">${KURE}<b>Your language</b></div><p class="bd-alt" dir="${yaziYonu()}">${yazi('anaDilAciklama')}</p><div class="bd-liste"></div>` +
+    k.innerHTML = `<div class="bd-baslik">${KURE}<b dir="${yaziYonu()}">${yazi('anaDil')}</b></div>` +
+      (arayuzDili() === 'en' ? '' : '<p class="bd-alt bd-ing" dir="ltr" lang="en">Your language</p>') +
+      `<p class="bd-alt" dir="${yaziYonu()}">${yazi('dilSecNot')}</p><div class="bd-liste"></div><button class="bd-yok${simdiki === 'en' ? ' secili' : ''}" lang="en" dir="ltr">My language is not here<small>Continue without translation</small></button>` +
       (kapatilabilir ? `<button class="bd-kapat">${yazi('kapat')}</button>` : '');
     const liste = k.querySelector('.bd-liste');
     // 29 Kasım 2026: English seçicide yok (kullanıcı: "your lang kısmından english seçeneğini kaldıralım, kullanıcı bunu hedef dil olarak düşünebilir").
     // DILLER'de kalır (ad() ve eski kayıtlar için); seçicide 25 dil görünür.
-    DILLER.filter(([kod]) => kod !== 'en').forEach(([kod, isim]) => {
-      const b = document.createElement('button'); b.className = 'bd-dil' + (kod === simdiki ? ' secili' : '') + (ceviriVar(kod) || kod === 'en' ? '' : ' yok'); b.lang = kod;
+    // 22 Aralık 2026 (yabancı veli denemesi): seçili dil, seçim yoksa telefonun dili en üstte ve yeşil çerçeveli (Alman veli önce "Türkçe" görüyordu).
+    // Dili listede olmayan veli alttaki düğmeyle geçer; kayıtta anaDil 'en' olur: çeviri gösterilmez, veli yazıları İngilizcedir. Düğmede "English" yazmaz.
+    const one = simdiki || cihazDili();
+    const sec = kod => { const kay = oku(); kay.anaDil = kod; yaz(kay); o.remove(); cb && cb(kod); };
+    k.querySelector('.bd-yok').addEventListener('click', () => sec('en'));
+    DILLER.filter(([kod]) => kod !== 'en').sort((a, b) => (b[0] === one) - (a[0] === one)).forEach(([kod, isim]) => {
+      const b = document.createElement('button'); b.className = 'bd-dil' + (kod === one ? ' secili' : '') + (ceviriVar(kod) || kod === 'en' ? '' : ' yok'); b.lang = kod;
       // 13 Aralık 2026, kullanıcı: "dil seçiminde her dilin altındaki küçük açıklama o dilde olsun" (önceden arayüz dilindeydi)
       b.textContent = isim; const not = document.createElement('small'); not.lang = kod; not.dir = SAG_SOL.has(kod) ? 'rtl' : 'ltr';
       // 12 Aralık 2026, kullanıcı: "taslak çevirilerin etiketini kaldır". Taslak diller de "✓ çeviri hazır" görünür; hangilerinin denetlenmediği TASLAK'ta kayıtlı kalır.
       not.textContent = yaziDilde(kod === 'en' ? 'ceviriYok' : ceviriVar(kod) ? 'ceviriHazir' : 'yakinda', kod); b.appendChild(not);
       if (SAG_SOL.has(kod)) b.dir = 'rtl';
-      b.addEventListener('click', () => { const kay = oku(); kay.anaDil = kod; yaz(kay); o.remove(); cb && cb(kod); });
+      b.addEventListener('click', () => sec(kod));
       liste.appendChild(b);
     });
     const kp = k.querySelector('.bd-kapat'); if (kp) kp.addEventListener('click', () => o.remove());
   }
-  return { DILLER, ad, okumaSor, dilSec, yazi, sayiYazi, arayuzDili, yaziYonu, ceviri, ceviriYukle, ceviriVar, taslak: kod => TASLAK.has(kod), sagSol: kod => SAG_SOL.has(kod), secildi: () => { const k = oku(); return k.mod === 'yazili' || k.mod === 'yazisiz'; } };
+  return { DILLER, ad, okumaSor, dilSec, yazi, sayiYazi, arayuzDili, yaziYonu, ceviri, ceviriYukle, ceviriGerek, ceviriVar, taslak: kod => TASLAK.has(kod), sagSol: kod => SAG_SOL.has(kod), secildi: () => { const k = oku(); return k.mod === 'yazili' || k.mod === 'yazisiz'; } };
 })();

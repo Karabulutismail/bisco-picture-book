@@ -60,13 +60,33 @@ window.BiscoRehber = (function () {
   }
   const gorunur = e => { if (!e || !e.isConnected) return false; const r = e.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight)) return false;
     const c = getComputedStyle(e); return c.visibility !== 'hidden' && +c.opacity > .05; };
+  // 22 Aralık 2026 (bot denemesi): "Dinle…" yazısı dokunulacak hoparlörün, "Sonra ✓" yazısı ✓ düğmesinin, sesli sayfada yeşil okun üstüne geliyordu.
+  // Yazı hedefi ya da bu düğmelerden birini örterse ekranda en az şey örten yüksekliğe taşınır; örtmüyorsa yeri değişmez.
+  const KRITIK = '.hoparlor,.onay,.devam,.oynat,.dy';
+  function yaziTasi(r) {
+    const y0 = yaziEl.getBoundingClientRect(), H = y0.height;
+    const kutular = s => [...document.querySelectorAll(s)].filter(gorunur).map(e => e.getBoundingClientRect());
+    const alan = (t, b) => Math.max(0, Math.min(y0.right, b.right) - Math.max(y0.left, b.left)) * Math.max(0, Math.min(t + H, b.bottom) - Math.max(t, b.top));
+    const kritik = [r, ...kutular(KRITIK)]; if (!kritik.some(b => alan(y0.top, b) > 0)) return;
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const orta = [...kutular('button'), { left: x - UC.x, right: x + 44, top: y, bottom: y + 93 }], resim = kutular('.soru img');   // ikinci: elin kendisi
+    const topla = (t, d) => d.reduce((n, b) => n + alan(t, b), 0);
+    let iyi = y0.top, enAz = Infinity;
+    for (let t = 70; t <= innerHeight - H - 14; t += 6) {
+      const p = 8 * topla(t, kritik) + 2 * topla(t, orta) + topla(t, resim) + Math.abs(t - y0.top) * .5;
+      if (p < enAz) { enAz = p; iyi = t; }
+    }
+    yaziEl.style.top = iyi + 'px'; yaziEl.style.bottom = 'auto';
+  }
   function yaziGoster(y, r) {
     if (!y || !ayar().yazi) { yaziEl.classList.remove('var'); return; }
+    yaziEl.style.top = yaziEl.style.bottom = '';
     yaziEl.classList.toggle('ustte', r.top + r.height / 2 > innerHeight * .55);   // hedef aşağıdaysa yazı üstte durur, hedefi örtmez
     yaziEl.innerHTML = EL + '<span></span>'; const sp = yaziEl.querySelector('span'); const [m, d] = yaziMetni(y); sp.textContent = m; sp.lang = d; sp.dir = 'auto';
     // 5 Aralık 2026 (ses ve görsel denetimi): B2 sesli sayfasında yazı ileri düğmesini (hedefin kendisini) örtüyordu; örterse öbür kenara geçer
     const y0 = yaziEl.getBoundingClientRect(), orter = b => b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
     if (orter(y0)) yaziEl.classList.toggle('ustte');
+    yaziTasi(r);
     yaziEl.classList.add('var');
   }
   function elKoy(x, y) { el.style.transform = `translate(${x - UC.x}px,${y - UC.y}px)`; }
@@ -128,9 +148,10 @@ window.BiscoRehber = (function () {
   function iptal() { sira++; if (el) el.style.opacity = '0'; if (yaziEl) yaziEl.classList.remove('var'); bostaDur(); }
   // dokunulmazsa sn saniye sonra gösterim (bir kez); ekrana dokunulunca sayaç yeniden başlar
   let bostaZ = null, bostaDinle = null;
-  function bosta(adimlar, sn) {
+  // engel (isteğe bağlı): true döndürdüğü sürece el çıkmaz, bekleme yeniden başlar (haritada açık pencere)
+  function bosta(adimlar, sn, engel) {
     bostaDur(); if (ayar().mod === 'kapali') return;
-    const kurZ = () => { clearTimeout(bostaZ); bostaZ = setTimeout(async () => { bostaDur(); await goster(adimlar); }, sn * 1000); };
+    const kurZ = () => { clearTimeout(bostaZ); bostaZ = setTimeout(async () => { if (engel && engel()) return kurZ(); bostaDur(); await goster(adimlar); }, sn * 1000); };
     bostaDinle = () => kurZ(); document.addEventListener('pointerdown', bostaDinle, true); kurZ();
   }
   function bostaDur() { clearTimeout(bostaZ); bostaZ = null; if (bostaDinle) document.removeEventListener('pointerdown', bostaDinle, true); bostaDinle = null; }
